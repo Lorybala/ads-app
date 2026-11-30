@@ -1,0 +1,2201 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.sync{margin-left:auto;font-size:12px;color:#6b7280;white-space:nowrap}.sync.busy{color:#b45309}.sync.bad{color:#b91c1c}.link.out{font-size:12px;margin-left:10px}
+.banner.robot{align-items:flex-start;gap:16px}.banner.robot .chk{display:flex;gap:6px;align-items:center;font-size:13px;margin-top:6px}.runs{list-style:none;padding:0;margin:8px 0 0;font-size:12px;display:grid;gap:4px}
+.drivebox{display:grid;gap:8px;margin-top:14px;padding:12px;border:1px dashed #cbd5e1;border-radius:10px}.login{max-width:560px;margin:40px auto}
+</style></head><body>
+<title>Ads AIC · AIS</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a control room. Slim top bar, then one working column; drop zones take the real shape of each Meta format. */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --sunk: #eaeef4;
+  --ink: #131a26;
+  --muted: #5a6475;
+  --line: #d8dee8;
+  --aic: #1d4ed8;
+  --ais: #0f7a63;
+  --ok: #1f7a4c;
+  --warn: #a35f00;
+  --bad: #c0352a;
+  --ready: #2849c7;
+  --warn-bg: #fff4e0;
+  --bad-bg: #fdecea;
+  --ok-bg: #e5f4ec;
+  --ready-bg: #e8edff;
+  --brand: var(--aic);
+  --f-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e121a; --surface: #161c27; --sunk: #1d2431; --ink: #e7ebf2; --muted: #97a1b2; --line: #2a3242;
+    --aic: #7b9cff; --ais: #3cc6a3; --ok: #55c58c; --warn: #e5a640; --bad: #f2695d; --ready: #8ea6ff;
+    --warn-bg: #33270f; --bad-bg: #3a1a18; --ok-bg: #15301f; --ready-bg: #1d2647;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e121a; --surface: #161c27; --sunk: #1d2431; --ink: #e7ebf2; --muted: #97a1b2; --line: #2a3242;
+  --aic: #7b9cff; --ais: #3cc6a3; --ok: #55c58c; --warn: #e5a640; --bad: #f2695d; --ready: #8ea6ff;
+  --warn-bg: #33270f; --bad-bg: #3a1a18; --ok-bg: #15301f; --ready-bg: #1d2647;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--f-body); }
+#app[data-brand="AIS"] { --brand: var(--ais); }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.wrap { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* top bar */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 16px; padding-block: 10px; flex-wrap: wrap; }
+.logo { border: 0; background: none; padding: 0; font-family: var(--f-display); font-weight: 800; font-stretch: 115%; font-size: 18px; letter-spacing: .01em; }
+.logo span { color: var(--muted); font-weight: 600; font-stretch: 100%; }
+.top nav { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+.top nav button { border: 0; background: none; padding: 6px 12px; border-radius: 999px; color: var(--muted); font-weight: 500; }
+.top nav button[aria-current="page"] { background: var(--sunk); color: var(--ink); }
+
+main.wrap { padding-block: 24px 64px; display: grid; gap: 22px; }
+.crumbs { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; color: var(--muted); align-items: center; }
+.crumbs button { border: 0; background: none; padding: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+
+/* home tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.tile { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: 24px; display: grid; gap: 12px; align-content: start; min-height: 210px; }
+.tile:hover { border-color: var(--brand); }
+.tile h2 { font-size: 30px; font-stretch: 112%; font-weight: 800; }
+.tile p { margin: 0; color: var(--muted); max-width: 40ch; }
+.tile .stats { display: flex; gap: 18px; flex-wrap: wrap; margin-top: auto; }
+.stat b { display: block; font-family: var(--f-display); font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 12px; color: var(--muted); }
+.tile.soon { border-style: dashed; }
+
+/* brand switch */
+.brands { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.brands button { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r); padding: 12px 16px; display: grid; gap: 2px; }
+.brands button b { font-family: var(--f-display); font-size: 20px; font-stretch: 115%; font-weight: 800; }
+.brands button span { font-size: 13px; color: var(--muted); }
+.brands button[aria-pressed="true"] { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+.brands button[data-b="AIC"] b { color: var(--aic); }
+.brands button[data-b="AIS"] b { color: var(--ais); }
+
+.banner { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 16px; border-radius: var(--r); background: var(--ready-bg); color: var(--ink); }
+.banner p { margin: 0; flex: 1 1 260px; min-width: 0; }
+.banner code { font-family: var(--f-mono); background: var(--surface); padding: 2px 6px; border-radius: 6px; }
+
+/* group list */
+.glist { display: grid; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.grow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; text-align: left; border: 0; border-top: 1px solid var(--line); background: none; padding: 14px 18px; }
+.grow:first-child { border-top: 0; }
+.grow:hover { background: var(--sunk); }
+.grow .g-name { font-family: var(--f-display); font-weight: 700; font-size: 17px; }
+.grow .g-sub { grid-column: 1; font-size: 13px; color: var(--muted); }
+.grow .chips { grid-row: 1 / span 2; grid-column: 2; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.empty { padding: 28px 18px; color: var(--muted); text-align: center; }
+
+.chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; background: var(--sunk); color: var(--muted); }
+.chip.st-draft { background: var(--sunk); color: var(--muted); }
+.chip.st-ready { background: var(--ready-bg); color: var(--ready); }
+.chip.st-done { background: var(--ok-bg); color: var(--ok); }
+.chip.st-err, .chip.bad { background: var(--bad-bg); color: var(--bad); }
+.chip.warn { background: var(--warn-bg); color: var(--warn); }
+
+.addrow { display: flex; gap: 8px; flex-wrap: wrap; }
+.addrow input { flex: 1 1 220px; min-width: 0; }
+
+/* controls */
+.btn { border: 1px solid var(--line); background: var(--surface); padding: 8px 14px; border-radius: 8px; font-weight: 500; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+#app[data-brand] .btn.primary { color: var(--surface); }
+.btn.danger { color: var(--bad); }
+.btn.small { padding: 4px 10px; font-size: 13px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.link { border: 0; background: none; padding: 0; color: var(--brand); font-weight: 500; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.link.danger { color: var(--bad); }
+input[type="text"], input[type="url"], input:not([type]), textarea, select { width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 10px; }
+textarea { resize: vertical; line-height: 1.5; }
+label.f { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+label.f > input, label.f > select, label.f > textarea { font-weight: 400; color: var(--ink); font-size: 15px; }
+
+/* group page */
+.ghead { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.ghead h1 { font-size: clamp(28px, 5vw, 40px); font-stretch: 110%; font-weight: 800; }
+.ghead .bt { color: var(--brand); font-family: var(--f-display); font-weight: 800; font-stretch: 115%; }
+.ghead .chips { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+
+details.settings { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+details.settings > summary { list-style: none; cursor: pointer; padding: 14px 18px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-weight: 600; }
+details.settings > summary::-webkit-details-marker { display: none; }
+details.settings > summary::before { content: "›"; font-size: 18px; line-height: 1; transition: transform .15s; color: var(--muted); }
+details.settings[open] > summary::before { transform: rotate(90deg); }
+details.settings > summary .chip { margin-left: auto; }
+.sgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; padding: 0 18px 18px; }
+.sgrid .full { grid-column: 1 / -1; }
+.lock { display: grid; gap: 4px; padding: 12px 14px; border-radius: 8px; background: var(--ok-bg); }
+.lock b { color: var(--ok); font-size: 14px; }
+.lock span { font-size: 13px; color: var(--ink); }
+.flags { display: grid; gap: 6px; font-size: 14px; }
+.flags label { display: flex; gap: 8px; align-items: flex-start; }
+.flags input { margin-top: 4px; }
+.sactions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+.panel { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 20px 18px; display: grid; gap: 22px; }
+.panel > header { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.panel > header h2 { font-size: 22px; font-weight: 700; }
+.panel > header .link { margin-left: auto; }
+.sec { display: grid; gap: 10px; }
+.sec > .sec-h { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.sec > .sec-h h3 { font-size: 15px; font-family: var(--f-body); font-weight: 600; }
+.sec > .sec-h .hint { font-size: 13px; color: var(--muted); }
+
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; background: var(--sunk); flex-wrap: wrap; }
+.seg button { border: 0; background: none; padding: 7px 14px; border-radius: 7px; font-weight: 500; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+
+/* drop zones */
+.dropall { border: 1.5px dashed var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 14px; background: var(--bg); }
+.dropall.over, .slot.over, .cardadd.over { border-color: var(--brand); background: var(--ready-bg); }
+.dropall > p { margin: 0; font-size: 13px; color: var(--muted); }
+.slots { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+.slotwrap { display: grid; gap: 6px; justify-items: start; min-width: 0; }
+.slot { position: relative; height: 210px; aspect-ratio: var(--ar); max-width: 100%; border: 1.5px dashed var(--muted); border-radius: 8px; display: grid; place-items: center; text-align: center; padding: 6px; background: var(--surface); cursor: pointer; overflow: hidden; }
+.slot.filled { border-style: solid; border-color: var(--line); padding: 0; }
+.slot img, .slot video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.slot .fmt { font-family: var(--f-display); font-weight: 800; font-size: 22px; font-stretch: 115%; }
+.slot .px { font-family: var(--f-mono); font-size: 11px; color: var(--muted); }
+.slot .drive { font-size: 12px; padding: 8px; display: grid; gap: 4px; color: var(--muted); word-break: break-all; }
+.slotcap { font-size: 12px; color: var(--muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; max-width: 260px; }
+.slotcap .mono { font-size: 11px; }
+.drivein { width: 240px; max-width: 100%; }
+.drivein input { font-size: 13px; padding: 6px 8px; }
+.busy { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--surface) 75%, transparent); font-size: 13px; font-weight: 600; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 12px; }
+.card { display: grid; gap: 4px; }
+.card .thumb { aspect-ratio: 1; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); position: relative; background: var(--sunk); }
+.card .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card .n { position: absolute; top: 6px; left: 6px; background: var(--surface); color: var(--ink); font-family: var(--f-mono); font-size: 11px; padding: 0 6px; border-radius: 4px; }
+.card .ctl { display: flex; gap: 4px; justify-content: space-between; }
+.card .ctl button { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; font-size: 12px; padding: 2px 8px; }
+.cardadd { aspect-ratio: 1; border: 1.5px dashed var(--muted); border-radius: 8px; display: grid; place-items: center; text-align: center; font-size: 13px; color: var(--muted); cursor: pointer; padding: 8px; background: var(--surface); }
+
+/* presets */
+.presets { display: grid; gap: 8px; }
+.preset { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: start; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface); }
+.preset.sel { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+.preset input[type="radio"] { margin-top: 5px; accent-color: var(--brand); }
+.preset .txt { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; cursor: pointer; }
+.preset .acts { display: flex; gap: 10px; }
+.preset .issues { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.preset.editing { grid-template-columns: minmax(0, 1fr); }
+.preset .edrow { display: flex; gap: 8px; flex-wrap: wrap; }
+.newpreset { display: grid; gap: 8px; }
+.newpreset .edrow { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.issues-box { display: grid; gap: 6px; padding: 12px 14px; border-radius: 10px; }
+.issues-box.bad { background: var(--bad-bg); }
+.issues-box.warn { background: var(--warn-bg); }
+.issues-box p { margin: 0; font-size: 14px; }
+.issues-box.bad p { color: var(--bad); }
+.issues-box.warn p { color: var(--warn); }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.actions .spacer { flex: 1; }
+
+/* ads list */
+.adlist { display: grid; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.adrow { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); }
+.adrow:first-child { border-top: 0; }
+.adrow .th { width: 56px; height: 56px; border-radius: 6px; overflow: hidden; background: var(--sunk); grid-row: 1 / span 2; display: grid; place-items: center; font-size: 11px; color: var(--muted); }
+.adrow .th img, .adrow .th video { width: 100%; height: 100%; object-fit: cover; }
+.adrow .nm { font-family: var(--f-mono); font-weight: 500; overflow-wrap: anywhere; min-width: 0; }
+.adrow .meta { grid-column: 2; font-size: 13px; color: var(--muted); min-width: 0; }
+.adrow .right { grid-row: 1 / span 2; grid-column: 3; display: grid; justify-items: end; gap: 6px; }
+.adrow .acts { display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+.adrow .note { grid-column: 2 / -1; font-size: 13px; color: var(--bad); }
+
+.soonbox { border: 1px dashed var(--line); border-radius: 14px; padding: 28px 22px; background: var(--surface); display: grid; gap: 10px; }
+.soonbox ul { margin: 0; padding-left: 20px; color: var(--muted); }
+
+/* storico */
+.hstats { display: flex; gap: 28px; flex-wrap: wrap; }
+.hfilters { display: flex; gap: 10px 14px; flex-wrap: wrap; align-items: center; }
+.hfilters input { flex: 1 1 220px; min-width: 0; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 10px; }
+.hday { padding: 8px 16px; background: var(--sunk); border-top: 1px solid var(--line); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+details.hrow { border-top: 1px solid var(--line); }
+#h-list > :first-child { border-top: 0; }
+details.hrow > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 2px 14px; align-items: center; padding: 10px 16px; }
+details.hrow > summary::-webkit-details-marker { display: none; }
+details.hrow > summary:hover { background: var(--sunk); }
+.hrow .th { width: 48px; height: 48px; border-radius: 6px; overflow: hidden; background: var(--sunk); grid-row: 1 / span 2; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: var(--muted); }
+.hrow .th img, .hrow .th video { width: 100%; height: 100%; object-fit: cover; }
+.hrow .nm { font-family: var(--f-mono); font-weight: 500; overflow-wrap: anywhere; min-width: 0; }
+.hrow .meta { grid-column: 2; font-size: 13px; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+.hrow .right { grid-row: 1 / span 2; grid-column: 3; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+.hbody { padding: 4px 16px 16px 78px; }
+.hbody dl { margin: 0; display: grid; grid-template-columns: minmax(130px, max-content) minmax(0, 1fr); gap: 6px 16px; font-size: 14px; }
+.hbody dt { color: var(--muted); }
+.hbody dd { margin: 0; overflow-wrap: anywhere; min-width: 0; }
+.hbody dd.mono { font-size: 12px; }
+.chip.src-app { background: var(--ready-bg); color: var(--ready); }
+.chip.src-meta { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); }
+.mst { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.mst::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.mst.on { color: var(--ok); }
+.mst.bad { color: var(--bad); }
+.hmore { display: flex; justify-content: center; padding: 12px; border-top: 1px solid var(--line); }
+@media (max-width: 560px) {
+  details.hrow > summary { grid-template-columns: 40px minmax(0, 1fr); }
+  .hrow .th { width: 40px; height: 40px; }
+  .hrow .meta { grid-row: 2; }
+  .hrow .right { grid-row: 3; grid-column: 2; justify-content: flex-start; margin-top: 4px; }
+  .hbody { padding-left: 16px; }
+  .hbody dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .hbody dd { margin-bottom: 6px; }
+}
+
+.offline { padding: 12px 16px; border-radius: var(--r); background: var(--warn-bg); color: var(--warn); }
+
+#toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 20; display: grid; gap: 8px; width: min(520px, calc(100% - 32px)); pointer-events: none; }
+#toast div { background: var(--ink); color: var(--bg); padding: 10px 14px; border-radius: 10px; font-size: 14px; box-shadow: 0 6px 24px rgb(0 0 0 / .2); }
+#toast div.bad { background: var(--bad); color: var(--bg); }
+
+/* bulk */
+.thbtn { border: 0; background: none; padding: 0; display: grid; gap: 3px; justify-items: start; text-align: left; cursor: zoom-in; max-width: 140px; }
+.thcap { font-size: 12px; font-weight: 600; color: var(--ok); }
+.thcap.bad { color: var(--bad); }
+.thfile { font-size: 10px; color: var(--muted); font-family: var(--f-mono); overflow-wrap: anywhere; }
+details.fulltext summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--brand); }
+.ftbox { display: grid; gap: 6px; margin-top: 8px; padding: 12px; border-radius: 8px; background: var(--sunk); }
+.fttext { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+.fttext.small { font-size: 12px; color: var(--muted); max-height: 160px; overflow: auto; }
+.lb { position: fixed; inset: 0; z-index: 30; background: rgb(0 0 0 / .6); display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.lbin { background: var(--surface); border-radius: 14px; padding: 16px; max-width: min(1100px, 100%); max-height: 100%; overflow: auto; display: grid; gap: 12px; }
+.lbhead { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.lbcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.lbcol { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.lbcol p { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+.lbpics { display: flex; gap: 8px; flex-wrap: wrap; }
+.lbpics img { max-height: 340px; max-width: 100%; border-radius: 6px; border: 1px solid var(--line); }
+.chip.plabel { background: var(--ready-bg); color: var(--ready); margin-bottom: 4px; }
+.lotform { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.lotform .full { grid-column: 1 / -1; }
+.items { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+.it { display: grid; gap: 2px; font-size: 11px; color: var(--muted); justify-items: start; }
+.dth { position: relative; display: grid; place-items: center; aspect-ratio: var(--ar); max-width: 100%; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); background: var(--sunk); font-size: 11px; color: var(--muted); }
+.dth img, .dth video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dth .play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 34px; height: 34px; border-radius: 50%; background: rgb(0 0 0 / .6); color: #fff; display: grid; place-items: center; font-size: 13px; padding-left: 2px; }
+.lbvid { display: block; max-width: 100%; max-height: min(72vh, 620px); border-radius: 6px; border: 1px solid var(--line); background: #000; }
+.lbbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.lb .issues-box { margin: 0; }
+.dth .fl { position: absolute; left: 4px; bottom: 4px; background: var(--surface); color: var(--ink); font-family: var(--f-mono); font-size: 10px; padding: 0 4px; border-radius: 3px; }
+.drafts { display: grid; gap: 12px; }
+.draft { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 14px; }
+.draft.done { opacity: .8; padding: 10px 14px; }
+.dthumbs { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; max-width: 320px; }
+.dbody { display: grid; gap: 10px; min-width: 0; }
+.dhead { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.drow { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.dread { font-size: 13px; color: var(--muted); margin: 0; overflow-wrap: anywhere; }
+label.f.inline { display: flex; align-items: center; gap: 6px; }
+label.f.inline select { width: auto; max-width: 220px; }
+.progress { margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--ready-bg); font-size: 14px; }
+.pg.picked .im { border-color: var(--ok); box-shadow: inset 0 0 0 3px var(--ok); }
+@media (max-width: 560px) { .draft { grid-template-columns: minmax(0, 1fr); } }
+
+/* fixed procedure + extra groups */
+.fixed { display: grid; gap: 8px; padding: 12px 14px; border-radius: 8px; background: var(--sunk); }
+.fixed dl { margin: 0; display: grid; grid-template-columns: minmax(120px, max-content) minmax(0, 1fr); gap: 6px 16px; font-size: 14px; }
+.fixed dt { color: var(--muted); }
+.fixed dd { margin: 0; overflow-wrap: anywhere; min-width: 0; }
+.fixed dd.mono { font-size: 12px; }
+.extras { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px 14px; font-size: 14px; }
+.extras label { display: flex; gap: 8px; align-items: flex-start; }
+.extras input { margin-top: 4px; accent-color: var(--brand); }
+@media (max-width: 560px) { .fixed dl { grid-template-columns: minmax(0, 1fr); } .fixed dt { margin-top: 4px; } }
+
+/* Canva picker */
+.hint { font-size: 13px; color: var(--muted); margin: 0; }
+.fromcanva { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.canva { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 14px; display: grid; gap: 12px; }
+.canva > header { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.canva > header h3 { font-size: 15px; font-family: var(--f-body); font-weight: 600; }
+.canva > header .link { margin-left: auto; }
+.crow { display: flex; gap: 8px; flex-wrap: wrap; }
+.crow input { flex: 1 1 220px; min-width: 0; }
+.dlist { display: grid; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.dlist button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; text-align: left; border: 0; border-top: 1px solid var(--line); background: none; padding: 10px 12px; }
+.dlist button:first-child { border-top: 0; }
+.dlist button:hover { background: var(--sunk); }
+.dlist .t { font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+.dlist .m { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.pgnav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.pgnav .dt { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+.pgnav input { width: 90px; flex: 0 0 auto; }
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 12px 10px; align-items: end; }
+.pg { border: 0; background: none; padding: 0; display: grid; gap: 4px; text-align: left; font-size: 12px; color: var(--muted); }
+.pg .im { width: 100%; aspect-ratio: var(--ar); border-radius: 6px; border: 1px solid var(--line); background: var(--sunk); overflow: hidden; display: grid; place-items: center; font-family: var(--f-display); font-weight: 800; color: var(--muted); }
+.pg .im img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pg:hover .im { border-color: var(--brand); }
+.pg.off { opacity: .4; }
+.pg.used .im { border-color: var(--brand); box-shadow: inset 0 0 0 2px var(--brand); }
+
+/* feed preview */
+.pvwrap { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; }
+.phone { width: 300px; max-width: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; font-size: 13px; }
+.ph-h { display: flex; gap: 8px; align-items: center; padding: 10px 12px; }
+.ph-h .av { width: 30px; height: 30px; border-radius: 50%; background: var(--brand); color: var(--surface); display: grid; place-items: center; font-size: 10px; font-weight: 700; flex: 0 0 auto; }
+.ph-h b { font-size: 13px; display: block; }
+.ph-h small { font-size: 11px; color: var(--muted); }
+.ph-t { padding: 0 12px 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ph-t .more { color: var(--muted); }
+.ph-m { background: var(--sunk); aspect-ratio: 1; display: grid; place-items: center; color: var(--muted); font-size: 12px; text-align: center; }
+.ph-m img, .ph-m video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ph-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 10px 12px; background: var(--sunk); }
+.ph-bar .ti { font-weight: 700; overflow-wrap: anywhere; min-width: 0; }
+.ph-bar .de { font-size: 12px; color: var(--muted); grid-column: 1; overflow-wrap: anywhere; min-width: 0; }
+.ph-bar .cta { grid-row: 1 / span 2; grid-column: 2; border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 5px 8px; font-size: 11px; font-weight: 600; max-width: 110px; text-align: center; }
+.car { display: flex; gap: 8px; padding: 0 12px 12px; overflow: hidden; }
+.car .cc { flex: 0 0 76%; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: grid; }
+.car .cc .ph-bar { padding: 8px 10px; }
+.tag { display: inline-block; font-family: var(--f-body); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--brand); background: var(--ready-bg); border-radius: 4px; padding: 0 5px; margin-right: 4px; vertical-align: 1px; }
+.pvlegend { display: grid; gap: 8px; max-width: 46ch; font-size: 14px; flex: 1 1 240px; min-width: 0; }
+.pvlegend p { margin: 0; }
+.deroga { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--ink); margin-top: 4px; }
+.deroga input { margin-top: 4px; }
+
+@media (max-width: 560px) {
+  .brands { grid-template-columns: 1fr; }
+  .slot { height: 170px; }
+  .adrow { grid-template-columns: 48px minmax(0, 1fr); }
+  .adrow .th { width: 48px; height: 48px; }
+  .adrow .right { grid-row: auto; grid-column: 1 / -1; justify-items: start; }
+  .adrow .acts { justify-content: flex-start; }
+  .grow { grid-template-columns: minmax(0, 1fr); }
+  .grow .chips { grid-row: auto; grid-column: 1; justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div id="app" data-brand="AIC">
+  <header class="top"><div class="wrap"><span class="logo">Ads <span>AIC · AIS</span></span></div></header>
+  <main class="wrap"><p class="eyebrow">Carico i corsi…</p></main>
+</div>
+<div id="toast" aria-live="polite"></div>
+<script src="gh-store.js"></script>
+
+<script>
+(() => {
+  const app = document.getElementById('app');
+  const toastBox = document.getElementById('toast');
+
+  const BRANDS = {
+    AIC: { short: 'AIC', name: 'Accademia Italiana Calcio' },
+    AIS: { short: 'AIS', name: 'Accademia Italiana Sportiva' },
+  };
+  const FORMATS = {
+    '1x1': { label: '1:1', px: '1080 × 1080', r: 1, ar: '1 / 1', where: 'feed' },
+    '9x16': { label: '9:16', px: '1080 × 1920', r: 9 / 16, ar: '9 / 16', where: 'storie e reel' },
+    '4x5': { label: '4:5', px: '1080 × 1350', r: 4 / 5, ar: '4 / 5', where: 'feed' },
+  };
+  const TYPES = {
+    image: { label: 'Immagine', slots: ['1x1', '9x16'], kind: 'image' },
+    video: { label: 'Video', slots: ['4x5', '9x16'], kind: 'video' },
+    carousel: { label: 'Carosello', min: 2, max: 10, kind: 'image' },
+  };
+  const KINDS = {
+    texts: { label: 'Testo principale', add: 'Aggiungi un testo', ph: 'Scrivi un testo principale da tenere salvato…', rows: 5, sel: 'textId', last: 'lastTextId' },
+    titles: { label: 'Titolo', add: 'Aggiungi un titolo', ph: 'Scrivi un titolo da tenere salvato…', rows: 1, sel: 'titleId', last: 'lastTitleId' },
+    descriptions: { label: 'Descrizione delle schede', add: 'Aggiungi una descrizione', ph: 'Scrivi una descrizione da tenere salvata…', rows: 2, sel: 'descId', last: 'lastDescId' },
+  };
+  const CTAS = [
+    ['WHATSAPP_MESSAGE', 'Invia messaggio WhatsApp'],
+    ['LEARN_MORE', 'Scopri di più'],
+    ['SIGN_UP', 'Iscriviti'],
+    ['CONTACT_US', 'Contattaci'],
+    ['APPLY_NOW', 'Candidati ora'],
+    ['SEND_MESSAGE', 'Invia messaggio'],
+  ];
+  const STATUS = {
+    bozza: { label: 'Bozza', cls: 'st-draft' },
+    pronta: { label: 'Pronta', cls: 'st-ready' },
+    pubblicata: { label: 'Pubblicata', cls: 'st-done' },
+    errore: { label: 'Errore', cls: 'st-err' },
+  };
+  const FLAGS = [
+    ['figc', 'Ammessa la frase FIGC fino alla Serie A (solo Osservatore e Match Analyst)'],
+    ['presenza', 'Corso in presenza: vietato "100% online"'],
+    ['pilates', 'Pilates: niente dimagrimento o estetica'],
+    ['mental', 'Mental Coach: niente psicologia o terapia'],
+  ];
+  const CANVA = 'Canva';
+  const CANVA_INTENT = 'Scegliere una creativa Canva da usare in un\'inserzione Meta';
+  const PAGE_CHUNK = 24;
+  const FIGC_PHRASE = 'con possibilità di tesseramento FIGC fino alla Serie A';
+  const MAX_BYTES = 20 * 1024 * 1024;
+  const OK_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/webm'];
+
+  const S = {
+    db: null, assets: null, mcp: null, dbState: 'loading',
+    canva: { open: false, query: '', results: [], searched: false, design: null, pages: [], start: 0, loading: false, error: null, sel: new Set() },
+    thumbs: {},
+    groups: new Map(), ads: new Map(), batches: new Map(), metaNames: [], meta: [], metaAt: 0, loaded: { g: false, a: false, b: false, m: false },
+    hist: { brand: 'all', src: 'all', kind: 'all', q: '', n: 60 },
+    sample: null, bulk: { busy: 0, running: false, step: '', unread: 0 },
+    view: loadView(), comps: {}, ui: { editing: null, drafts: {}, confirm: null, settingsOpen: {} },
+    pending: false, sync: null, robot: { runs: [], busy: false, at: 0, t: null }, dbErr: null,
+  };
+
+  /* ---------- helpers ---------- */
+  function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function rid() { return 'p' + Math.random().toString(36).slice(2, 10); }
+  function mb(b) { return (b / 1048576).toFixed(1).replace('.', ',') + ' MB'; }
+  function when(ts) { try { return new Date(ts).toLocaleString('it-IT', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch { return ''; } }
+  function toast(msg, kind) {
+    const d = document.createElement('div'); d.textContent = msg; if (kind) d.className = kind;
+    toastBox.appendChild(d); setTimeout(() => d.remove(), kind === 'bad' ? 7000 : 3800);
+  }
+  function errMsg(e) {
+    const c = e && e.code;
+    if (c === 'too_large') return 'Il file supera 20 MB. Per i video usa il link Drive.';
+    if (c === 'unsupported_type') return 'Formato non accettato: usa JPG, PNG o MP4.';
+    if (c === 'quota_exceeded' || c === 'quota_or_state') return 'Lo spazio dell\'app è pieno. Elimina qualche bozza vecchia e riprova.';
+    if (c === 'rate_limited' || c === 'resource_exhausted') return 'Troppe operazioni ravvicinate. Aspetta qualche secondo e riprova.';
+    if (c === 'not_granted' || c === 'capability_disabled' || c === 'revoked') return 'Salvataggio non disponibile in questa vista. Apri l\'app da claude.ai.';
+    return (e && e.message) || 'Qualcosa non ha funzionato. Riprova.';
+  }
+  async function attempt(fn, ok) {
+    try { await fn(); if (ok) toast(ok); return true; }
+    catch (e) { toast(errMsg(e), 'bad'); return false; }
+  }
+  function loadView() {
+    try { const v = JSON.parse(localStorage.getItem('ads-view') || 'null'); if (v && v.name) return v; } catch {}
+    return { name: 'home' };
+  }
+  function saveView() { try { localStorage.setItem('ads-view', JSON.stringify(S.view)); } catch {} }
+  function go(v) { S.canva.open = false; S.view = v; S.ui.confirm = null; S.ui.editing = null; S.ui.tried = null; S.ui.warnOk = null; saveView(); render(); window.scrollTo(0, 0); }
+  function isTyping() {
+    const a = document.activeElement;
+    return a && app.contains(a) && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !['radio', 'checkbox', 'file'].includes(a.type)));
+  }
+  let pointerDown = false;
+  // con i video aperti nell'anteprima grande non ridisegno: si fermerebbero e tornerebbero all'inizio
+  const watching = () => !!app.querySelector('.lb video');
+  function flush() { if (S.pending && !isTyping() && !pointerDown && !watching()) render(); }
+  function scheduleRender() { if (isTyping() || pointerDown || watching()) { S.pending = true; return; } render(); }
+  document.addEventListener('pointerdown', () => { pointerDown = true; }, true);
+  document.addEventListener('pointerup', () => { pointerDown = false; setTimeout(flush, 0); }, true);
+  app.addEventListener('focusout', () => setTimeout(flush, 0));
+
+  const groupsOf = b => [...S.groups.values()].filter(g => g.brand === b && !g.archived).sort((x, y) => (x.order ?? 0) - (y.order ?? 0) || x.name.localeCompare(y.name));
+  const adsOf = gid => [...S.ads.values()].filter(a => a.groupId === gid).sort((x, y) => (y.updatedAt || 0) - (x.updatedAt || 0));
+  const countBy = (list, st) => list.filter(a => a.status === st).length;
+  const preset = (g, kind, id) => (g[kind] || []).find(p => p.id === id);
+
+  /* ---------- Brief checks ---------- */
+  function checkCopy(t, g) {
+    const out = []; if (!t) return out;
+    const f = (g && g.settings && g.settings.flags) || {};
+    const err = m => out.push({ level: 'bad', msg: m }), warn = m => out.push({ level: 'warn', msg: m });
+    if (/professionist|\bprofession[ei]\b/i.test(t.replace(/professionisti del settore/gi, ''))) err('"professionista" e "professione" sono vietati (Brief §3). Ammesso solo "professionisti del settore" riferito ai docenti.');
+    if (/\ballen(are|ato|ata|ati|ate|atore|atori|atrice|atrici|a|ano|iamo|i|o)\b/i.test(t)) err('"allenare" e "allenatore" sono vietati (Brief §3).');
+    if (/\beps\s*\/\s*coni\b/i.test(t)) err('Scrivi CSEN/CONI, non EPS/CONI (Brief §2).');
+    const figc = /figc/i.test(t);
+    if (figc && !t.includes(FIGC_PHRASE)) err('La frase FIGC va scritta alla lettera: "' + FIGC_PHRASE + '" (Brief §2).');
+    if (figc && !f.figc) err('La FIGC fino alla Serie A vale solo per Osservatore Calcistico e Match Analyst (Brief §2).');
+    if (!figc && /\bserie\s+a\b/i.test(t)) warn('Serie A citata senza la frase FIGC approvata: controlla che non diventi una promessa di sbocco (Brief §2-3).');
+    if (f.presenza && /\bonline\b/i.test(t)) err('Corso in presenza: niente "online" né "100% online" (Brief §1).');
+    if (f.pilates && /dimagr|perder[ea]?\s+peso|snell|bruci|calori|pancia|estetic|linea perfetta/i.test(t)) err('Pilates: solo forza, tonicità e mobilità. Niente dimagrimento o estetica (Brief §3).');
+    if (f.mental && /psicolog|terap/i.test(t)) err('Mental Coach: niente psicologia o terapia (Brief §3).');
+    if (f.mental && /csen\s*\/\s*coni/i.test(t)) warn('Per Mental Coach la dicitura è "diploma nazionale riconosciuto CSEN nell\'Area Olistica" (Brief §2).');
+    if (/guadagn|stipendi|\breddit[oi]\b|fatturat|al mese|soldi/i.test(t)) warn('Possibile claim su guadagni: sono vietati (Brief §3).');
+    if (/\b(upgrade|call|skills?)\b/i.test(t)) warn('Prestito inglese: c\'è un equivalente italiano? (Brief §3)');
+    return out;
+  }
+  function issueChips(list) { return list.map(i => `<span class="chip ${i.level}">${esc(i.msg)}</span>`).join(''); }
+
+  /* ---------- composer state ---------- */
+  function firstId(g, kind) { const l = g[kind] || []; const last = g[KINDS[kind].last]; return (last && l.some(p => p.id === last)) ? last : (l[0] && l[0].id) || null; }
+  function newComp(g) {
+    return { editingId: null, name: '', type: 'image', media: { image: {}, video: {}, carousel: [] },
+      textId: firstId(g, 'texts'), titleId: firstId(g, 'titles'), descId: firstId(g, 'descriptions'), busy: {}, deroga: false, extraIds: [] };
+  }
+  function comp(g) {
+    let c = S.comps[g.id]; if (!c) c = S.comps[g.id] = newComp(g);
+    for (const k of Object.keys(KINDS)) { const s = KINDS[k].sel; if (c[s] && !preset(g, k, c[s])) c[s] = firstId(g, k); if (!c[s]) c[s] = firstId(g, k); }
+    return c;
+  }
+  function ratioKey(w, h) { const r = w / h; for (const [k, f] of Object.entries(FORMATS)) if (Math.abs(r - f.r) / f.r < 0.02) return k; return null; }
+  function dims(file) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file);
+      const done = v => { URL.revokeObjectURL(url); res(v); };
+      if (file.type.startsWith('video/')) {
+        const v = document.createElement('video'); v.preload = 'metadata'; v.muted = true;
+        v.onloadedmetadata = () => done({ w: v.videoWidth, h: v.videoHeight, dur: v.duration });
+        v.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Non riesco a leggere il video ' + file.name + '.')); };
+        v.src = url;
+      } else {
+        const i = new Image();
+        i.onload = () => done({ w: i.naturalWidth, h: i.naturalHeight });
+        i.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Non riesco a leggere l\'immagine ' + file.name + '.')); };
+        i.src = url;
+      }
+    });
+  }
+  async function upload(file) {
+    if (!S.assets) throw { code: 'not_granted' };
+    if (!OK_TYPES.includes(file.type)) throw { message: file.name + ': formato non accettato. Usa JPG o PNG per le immagini, MP4 per i video (i .mov vanno caricati su Drive e incollati come link).' };
+    if (file.size > MAX_BYTES) throw { message: file.name + ' pesa ' + mb(file.size) + ': il limite è 20 MB. ' + (file.type.startsWith('video/') ? 'Incolla il link Drive del video nel suo formato.' : 'Esportalo più leggero da Canva (JPG).') };
+    return S.assets.upload(file, { type: file.type });
+  }
+
+  async function handleFiles(files, target) {
+    const g = S.groups.get(S.view.id); if (!g) return;
+    const c = comp(g); const T = TYPES[c.type];
+    for (const file of files) {
+      let d;
+      try { d = await dims(file); } catch (e) { toast(e.message, 'bad'); continue; }
+      const isVideo = file.type.startsWith('video/');
+      if ((T.kind === 'video') !== isVideo) { toast(file.name + ': qui servono ' + (T.kind === 'video' ? 'video' : 'immagini') + '. Cambia il tipo di inserzione se serve.', 'bad'); continue; }
+      const key = ratioKey(d.w, d.h);
+      if (c.type === 'carousel') {
+        if (key !== '1x1') { toast(file.name + ' è ' + d.w + '×' + d.h + ': le schede del carosello devono essere 1:1.', 'bad'); continue; }
+        if (c.media.carousel.length >= T.max) { toast('Il carosello ha già 10 schede, il massimo.', 'bad'); break; }
+        const slotId = rid(); c.media.carousel.push({ pending: slotId }); c.busy[slotId] = true; render();
+        try {
+          const r = await upload(file);
+          const i = c.media.carousel.findIndex(x => x.pending === slotId);
+          if (i >= 0) c.media.carousel[i] = { assetId: r.id, w: d.w, h: d.h, bytes: r.sizeBytes, file: file.name };
+        } catch (e) { c.media.carousel = c.media.carousel.filter(x => x.pending !== slotId); toast(errMsg(e), 'bad'); }
+        delete c.busy[slotId]; render(); continue;
+      }
+      if (!key || !T.slots.includes(key)) {
+        const want = T.slots.map(k => FORMATS[k].label).join(' e ');
+        toast(file.name + ' è ' + d.w + '×' + d.h + (key ? ' (' + FORMATS[key].label + ')' : '') + ': per ' + T.label.toLowerCase() + ' servono ' + want + '.', 'bad'); continue;
+      }
+      if (target && target !== 'all' && target !== key) toast(file.name + ' è ' + FORMATS[key].label + ': l\'ho messo nel suo formato.');
+      const box = c.media[c.type]; c.busy[key] = true; render();
+      try {
+        const r = await upload(file);
+        box[key] = { assetId: r.id, w: d.w, h: d.h, bytes: r.sizeBytes, file: file.name, kind: isVideo ? 'video' : 'image', dur: d.dur ? Math.round(d.dur) : undefined };
+      } catch (e) { toast(errMsg(e), 'bad'); }
+      delete c.busy[key]; render();
+    }
+  }
+
+  function validate(g, c, forReady) {
+    const errs = [], warns = [], brief = [];
+    const name = c.name.trim();
+    if (!name) errs.push('Scrivi il nome dell\'inserzione.');
+    if (name && [...S.ads.values()].some(a => a.id !== c.editingId && (a.name || '').toLowerCase() === name.toLowerCase())) errs.push('Esiste già un\'inserzione chiamata "' + name + '". Cambia il nome.');
+    if (!forReady) return { errs, warns, brief };
+    if (Object.keys(c.busy).length) errs.push('Aspetta che finisca il caricamento dei file.');
+    if (c.type === 'carousel') {
+      const n = c.media.carousel.filter(x => x.assetId || x.canva).length;
+      if (n < 2) errs.push('Il carosello ha bisogno di almeno 2 schede.');
+      if (!c.descId) errs.push('Scegli la descrizione delle schede.');
+    } else {
+      for (const k of TYPES[c.type].slots) { const s = c.media[c.type][k]; if (!s || !(s.assetId || s.driveUrl || s.canva)) errs.push('Manca il formato ' + FORMATS[k].label + '.'); }
+    }
+    if (!c.textId) errs.push('Scegli un testo principale.');
+    if (!c.titleId) errs.push('Scegli un titolo.');
+    const copy = [preset(g, 'texts', c.textId), preset(g, 'titles', c.titleId), c.type === 'carousel' ? preset(g, 'descriptions', c.descId) : null].filter(Boolean);
+    for (const p of copy) for (const i of checkCopy(p.text, g)) (i.level === 'bad' ? brief : warns).push(i.msg);
+    const media = c.type === 'carousel' ? c.media.carousel : TYPES[c.type].slots.map(k => c.media[c.type][k]);
+    for (const x of media) if (x && x.imageText) for (const i of checkCopy(x.imageText, g)) (i.level === 'bad' ? brief : warns).push('Nel testo della creativa (' + (x.canva ? 'Canva pag. ' + x.canva.page : x.file) + '): ' + i.msg);
+    dateIssues(g, preset(g, 'texts', c.textId), (media.find(x => x && x.imageText) || {}).imageText || '', errs, warns);
+    const st = g.settings || {};
+    if (!st.adsetId) warns.push('Il gruppo non è ancora collegato a Meta (manca l\'ID del gruppo di inserzioni nelle impostazioni). Senza l\'ID il robot non può pubblicare.');
+    return { errs: [...new Set(errs)], warns: [...new Set(warns)], brief: [...new Set(brief)] };
+  }
+
+  function compToDoc(g, c, status) {
+    const t = preset(g, 'texts', c.textId), ti = preset(g, 'titles', c.titleId), d = preset(g, 'descriptions', c.descId);
+    const isCar = c.type === 'carousel';
+    const slots = {};
+    if (!isCar) for (const k of TYPES[c.type].slots) if (c.media[c.type][k]) slots[k] = c.media[c.type][k];
+    return {
+      groupId: g.id, brand: g.brand, course: g.name, name: c.name.trim(), type: c.type,
+      slots, cards: isCar ? c.media.carousel.filter(x => x.assetId || x.canva) : [],
+      text: t ? t.text : '', title: ti ? ti.text : '', description: isCar && d ? d.text : '',
+      extraGroupIds: (c.extraIds || []).filter(id => S.groups.has(id) && id !== g.id),
+      status, note: '', updatedAt: Date.now(),
+    };
+  }
+
+  /* ---------- views ---------- */
+  function header() {
+    const v = S.view.name;
+    const cur = n => (v === n || (n === 'pub' && v === 'group') || (n === 'bulk' && v === 'batch')) ? ' aria-current="page"' : '';
+    return `<header class="top"><div class="wrap">
+      <button class="logo" data-act="go" data-v="home">Ads <span>AIC · AIS</span></button>
+      <nav aria-label="Sezioni"><button data-act="go" data-v="pub"${cur('pub')}>Pubblicazione</button><button data-act="go" data-v="bulk"${cur('bulk')}>In blocco</button><button data-act="go" data-v="hist"${cur('hist')}>Storico</button><button data-act="go" data-v="mon"${cur('mon')}>Monitoraggio</button></nav>${syncBadge()}
+    </div></header>`;
+  }
+  function offlineNote() {
+    if (S.dbState === 'off') return `<p class="offline">Non riesco a leggere l'archivio su GitHub${S.dbErr ? ' (' + esc(S.dbErr.message || '') + ')' : ''}. Controlla la connessione oppure <button class="link" data-act="logout">inserisci di nuovo il token</button>.</p>`;
+    return '';
+  }
+  function readyBanner() {
+    const n = [...S.ads.values()].filter(a => a.status === 'pronta').length;
+    const R = S.robot, last = R.runs.filter(r => r.name === 'pubblica').slice(0, 3);
+    const live = R.runs.some(r => r.name === 'pubblica' && r.status !== 'completed');
+    const runRow = r => `<li><span class="chip ${r.status !== 'completed' ? 'st-ready' : r.conclusion === 'success' ? 'st-done' : 'st-err'}">${r.status !== 'completed' ? 'in corso' : r.conclusion === 'success' ? 'finito' : 'errore'}</span> ${when(r.created)} · <a href="${esc(r.url)}" target="_blank" rel="noopener">dettagli</a></li>`;
+    if (!n && !last.length) return '';
+    return `<div class="banner robot"><div><p><b>${n ? n + ' ' + (n === 1 ? 'inserzione pronta' : 'inserzioni pronte') : 'Nessuna inserzione pronta'}</b>${n ? ' da mandare a Meta. Il robot le crea <b>in pausa</b>, rilegge tutto e controlla che gli Advantage+ siano spenti.' : ''}</p>
+      ${n ? `<label class="chk"><input type="checkbox" id="pub-attiva"> accendile se tutti i controlli passano</label>` : ''}
+      ${last.length ? `<ul class="runs">${last.map(runRow).join('')}</ul>` : ''}</div>
+      ${n ? `<button class="btn primary" data-act="pub-run"${live || R.busy ? ' disabled' : ''}>${live ? 'Pubblicazione in corso…' : 'Pubblica su Meta'}</button>` : ''}</div>`;
+  }
+  function viewHome() {
+    const all = [...S.ads.values()];
+    const courses = [...S.groups.values()].filter(g => !g.archived).length;
+    return `<main class="wrap">${offlineNote()}
+      <div class="tiles">
+        <button class="tile" data-act="go" data-v="pub">
+          <span class="eyebrow">Step 1</span><h2>Pubblicazione</h2>
+          <p>Carica le creative nei gruppi di inserzioni di ogni corso, scegli testo e titolo, e mandale a Meta con le impostazioni già pronte.</p>
+          <div class="stats"><div class="stat"><b>${courses}</b><span>corsi</span></div><div class="stat"><b>${countBy(all, 'bozza')}</b><span>bozze</span></div><div class="stat"><b>${countBy(all, 'pronta')}</b><span>pronte</span></div><div class="stat"><b>${countBy(all, 'pubblicata')}</b><span>pubblicate</span></div></div>
+        </button>
+        <button class="tile" data-act="go" data-v="bulk">
+          <span class="eyebrow">Più veloce</span><h2>In blocco</h2>
+          <p>Carichi tante creative insieme: l'app accoppia i due formati, sceglie il gruppo e dà il nome. Tu controlli e approvi.</p>
+          <div class="stats"><div class="stat"><b>${S.batches.size}</b><span>lotti</span></div></div>
+        </button>
+        <button class="tile" data-act="go" data-v="hist">
+          <span class="eyebrow">Archivio</span><h2>Storico</h2>
+          <p>Tutte le inserzioni pubblicate su Meta, dalla più recente, con quelle pubblicate dall'app ben distinte dalle altre.</p>
+          <div class="stats"><div class="stat"><b>${countBy(all, 'pubblicata')}</b><span>dall'app</span></div><div class="stat"><b>${histRows().filter(r => r.src === 'meta').length}</b><span>fuori dall'app</span></div></div>
+        </button>
+        <button class="tile soon" data-act="go" data-v="mon">
+          <span class="eyebrow">Step 2 · in costruzione</span><h2>Monitoraggio</h2>
+          <p>Come sta andando ogni singola inserzione: spesa, lead, costo per lead, e cosa fare.</p>
+        </button>
+      </div>${readyBanner()}</main>`;
+  }
+  function brandSwitch(b) {
+    return `<div class="brands" role="group" aria-label="Brand">${Object.entries(BRANDS).map(([k, x]) => {
+      const n = groupsOf(k).length;
+      return `<button data-act="brand" data-b="${k}" aria-pressed="${k === b}"><b>${x.short}</b><span>${x.name} · ${n} ${n === 1 ? 'corso' : 'corsi'}</span></button>`;
+    }).join('')}</div>`;
+  }
+  function viewPub(b) {
+    const list = groupsOf(b);
+    const rows = list.map(g => {
+      const ads = adsOf(g.id), st = g.settings || {};
+      const sub = [(g.texts || []).length + ' testi', (g.titles || []).length + ' titoli', st.adsetId ? 'Meta …' + esc(String(st.adsetId).slice(-6)) : 'non collegato a Meta', st.prefix ? 'prefisso ' + esc(st.prefix) : 'senza prefisso'].join(' · ');
+      const chips = ['bozza', 'pronta', 'pubblicata', 'errore'].map(s => { const n = countBy(ads, s); return n ? `<span class="chip ${STATUS[s].cls}">${n} ${STATUS[s].label.toLowerCase()}</span>` : ''; }).join('');
+      return `<button class="grow" data-act="open" data-id="${esc(g.id)}"><span class="g-name">${esc(g.name)}</span><span class="g-sub">${sub}</span><span class="chips">${chips}</span></button>`;
+    }).join('');
+    const loading = !S.loaded.g && S.dbState !== 'off';
+    return `<main class="wrap">
+      <nav class="crumbs" aria-label="Percorso"><button data-act="go" data-v="home">Home</button><span>›</span><span>Pubblicazione</span></nav>
+      ${offlineNote()}${brandSwitch(b)}${readyBanner()}
+      <section class="sec">
+        <div class="sec-h"><h3>Gruppi di inserzioni · ${esc(BRANDS[b].name)}</h3><span class="hint">un gruppo per corso</span></div>
+        <div class="glist">${rows || `<p class="empty">${loading ? 'Carico i corsi…' : 'Nessun corso per ' + b + '. Aggiungi il primo qui sotto.'}</p>`}</div>
+        <form class="addrow" data-form="addgroup"><input id="new-course" placeholder="Nome del nuovo corso" autocomplete="off" aria-label="Nome del nuovo corso"><button class="btn" type="submit">Aggiungi corso</button></form>
+      </section></main>`;
+  }
+
+  function settingsPanel(g) {
+    const st = g.settings || {}, f = st.flags || {};
+    const open = S.ui.settingsOpen[g.id] ? ' open' : '';
+    const hasAds = adsOf(g.id).length > 0;
+    const conf = S.ui.confirm === 'delgroup:' + g.id;
+    return `<details class="settings" data-gid="${esc(g.id)}"${open}>
+      <summary>Impostazioni del gruppo ${st.adsetId ? `<span class="chip st-done">collegato a Meta</span>` : `<span class="chip warn">non collegato a Meta</span>`}</summary>
+      <form class="sgrid" data-form="settings">
+        <label class="f">Nome del corso nell'app<input id="s-name" name="name" value="${esc(g.name)}"></label>
+        <label class="f">ID del gruppo di inserzioni su Meta<input id="s-adset" name="adsetId" class="mono" inputmode="numeric" value="${esc(st.adsetId || '')}" placeholder="es. 120212345678900123"></label>
+        <label class="f">Nome del gruppo su Meta<input id="s-adsetname" name="adsetName" value="${esc(st.adsetName || '')}"></label>
+        <label class="f">Campagna<input id="s-campaign" name="campaign" value="${esc(st.campaign || '')}"></label>
+        <label class="f">Prefisso del nome<input id="s-prefix" name="prefix" class="mono" value="${esc(st.prefix || '')}" placeholder="es. ref_pres_RM"></label>
+        <div class="full fixed"><span class="eyebrow">Impostazioni fisse · uguali su tutti i corsi</span><dl>
+          <dt>Invito all'azione</dt><dd>Vedi dettagli</dd>
+          <dt>Modulo</dt><dd>lo stesso dell'inserzione già attiva in questo gruppo</dd>
+          <dt>Coltivazione contatti</dt><dd>solo "Azioni aggiuntive del modulo interattivo" (Scrivici su WhatsApp). "Chatta su WhatsApp" resta non spuntato</dd>
+          <dt>Più inserzionisti</dt><dd>attivo</dd>
+          <dt>Musica</dt><dd>sì su immagini e caroselli, no sui video</dd>
+          <dt>Monitoraggio</dt><dd>eventi sul sito web, con il pixel del brand</dd>
+          <dt>Parametri URL</dt><dd class="mono">utm_source={{campaign.name}}&amp;utm_medium={{adset.name}}&amp;utm_campaign={{ad.name}}</dd>
+          <dt>Pubblicazione</dt><dd>creata in pausa, ricontrollata su Meta, poi attivata</dd>
+        </dl></div>
+        <label class="f full">Note per Claude<textarea id="s-notes" name="notes" rows="2" placeholder="Pubblico, posizionamenti, eccezioni di questo gruppo…">${esc(st.notes || '')}</textarea></label>
+        <div class="full flags"><span class="eyebrow">Regole del Brief controllate su questo corso</span>
+          ${FLAGS.map(([k, l]) => `<label><input type="checkbox" id="s-flag-${k}" name="flag-${k}"${f[k] ? ' checked' : ''}> ${l}</label>`).join('')}
+        </div>
+        <div class="full lock"><b>Advantage+: tutto disattivato tranne la musica · non modificabile</b><span>Il robot spegne ogni miglioramento automatico uno per uno (ritocchi all'immagine, varianti di testo, immagini e video generati, traduzione, contenuti su altri posizionamenti…) e lascia acceso solo "Aggiungi musica". Dopo ogni pubblicazione ricontrolla tutto su Meta: se trova altro acceso o un'opzione nuova, l'inserzione resta in pausa e te lo segnala.</span></div>
+        <div class="full sactions">
+          <button class="btn primary" type="submit">Salva impostazioni</button>
+          <span class="spacer" style="flex:1"></span>
+          ${conf
+            ? `<span>${hasAds ? 'Il corso ha inserzioni: lo archivio (sparisce dalla lista, i dati restano).' : 'Elimino il corso e i suoi testi.'}</span><button type="button" class="btn small danger" data-act="delgroup-yes">${hasAds ? 'Archivia' : 'Elimina'}</button><button type="button" class="btn small" data-act="cancel-confirm">Annulla</button>`
+            : `<button type="button" class="link danger" data-act="delgroup">${hasAds ? 'Archivia corso' : 'Elimina corso'}</button>`}
+        </div>
+      </form></details>`;
+  }
+
+  function kindLabel(kind, type) {
+    if (kind === 'texts') return ['Testo principale', 'sopra la creativa'];
+    if (kind === 'titles') return type === 'carousel' ? ['Titolo delle schede', 'in grassetto sotto ogni scheda, uguale su tutte'] : ['Titolo', 'in grassetto sotto la creativa'];
+    return ['Descrizione delle schede', 'riga piccola sotto il titolo, uguale su tutte le schede'];
+  }
+  function presetSection(g, c, kind) {
+    const K = KINDS[kind], list = g[kind] || [], selId = c[K.sel];
+    const [lab, where] = kindLabel(kind, c.type);
+    const items = list.map(p => {
+      const key = kind + ':' + p.id;
+      if (S.ui.editing === key) {
+        return `<div class="preset editing"><textarea id="ed-${esc(p.id)}" data-bind="edit" rows="${Math.max(K.rows, 2)}">${esc(S.ui.drafts[key] ?? p.text)}</textarea>
+          <div class="edrow"><button class="btn small primary" data-act="p-save" data-kind="${kind}" data-id="${esc(p.id)}">Salva</button><button class="btn small" data-act="p-cancel">Annulla</button></div></div>`;
+      }
+      const iss = checkCopy(p.text, g);
+      const conf = S.ui.confirm === 'pdel:' + key;
+      return `<div class="preset${p.id === selId ? ' sel' : ''}">
+        <input type="radio" name="sel-${kind}" id="r-${kind}-${esc(p.id)}" value="${esc(p.id)}"${p.id === selId ? ' checked' : ''} data-sel="${kind}" aria-label="Usa questo ${K.label.toLowerCase()}">
+        <label class="txt" for="r-${kind}-${esc(p.id)}">${p.label ? `<span class="chip plabel">${esc(p.label)}</span>\n` : ''}${esc(p.text)}</label>
+        <span class="acts">${conf
+          ? `<button class="link danger" data-act="p-del-yes" data-kind="${kind}" data-id="${esc(p.id)}">Elimina</button><button class="link" data-act="cancel-confirm">No</button>`
+          : `<button class="link" data-act="p-edit" data-kind="${kind}" data-id="${esc(p.id)}">Modifica</button><button class="link danger" data-act="p-del" data-kind="${kind}" data-id="${esc(p.id)}">Elimina</button>`}</span>
+        ${iss.length ? `<span class="issues">${issueChips(iss)}</span>` : ''}
+      </div>`;
+    }).join('');
+    const dk = 'new:' + kind;
+    return `<section class="sec">
+      <div class="sec-h"><h3>${lab}</h3><span class="hint">${where} · ${list.length ? 'scegline uno, restano salvati per questo corso' : 'nessuno salvato: scrivi il primo'}</span></div>
+      <div class="presets">${items}</div>
+      <div class="newpreset">
+        ${K.rows > 1 ? `<textarea id="new-${kind}" data-bind="new" data-kind="${kind}" rows="${K.rows === 5 ? 3 : 2}" placeholder="${K.ph}">${esc(S.ui.drafts[dk] || '')}</textarea>`
+          : `<input id="new-${kind}" data-bind="new" data-kind="${kind}" placeholder="${K.ph}" value="${esc(S.ui.drafts[dk] || '')}">`}
+        <div class="edrow"><button class="btn small" data-act="p-add" data-kind="${kind}">${K.add}</button></div>
+      </div></section>`;
+  }
+
+  function slotHtml(c, key) {
+    const s = c.media[c.type][key], F = FORMATS[key], busy = c.busy[key];
+    const accept = c.type === 'video' ? 'video/mp4,video/webm' : 'image/jpeg,image/png,image/webp';
+    let inner;
+    if (s && s.canva && !s.assetId) inner = `<span class="drive"><b>Canva</b>pag. ${s.canva.page}</span>`;
+    else if (s && s.assetId) inner = s.kind === 'video' ? `<video src="_blob/${esc(s.assetId)}" muted preload="metadata" playsinline></video>` : `<img src="_blob/${esc(s.assetId)}" alt="${esc(s.file)}">`;
+    else if (s && s.driveUrl) inner = `<span class="drive"><b>Link Drive</b>${esc(s.driveUrl.slice(0, 60))}${s.driveUrl.length > 60 ? '…' : ''}</span>`;
+    else inner = `<span><span class="fmt">${F.label}</span><br><span class="px">${F.px}</span></span>`;
+    const filled = s && (s.assetId || s.driveUrl || s.canva);
+    const cap = filled
+      ? `<span class="slotcap"><b>${F.label}</b>${s.canva ? `<span class="mono">Canva · pag. ${s.canva.page}</span>` : s.assetId ? `<span class="mono">${s.w}×${s.h} · ${mb(s.bytes)}${s.dur ? ' · ' + s.dur + 's' : ''}</span>` : ''}<button class="link danger" data-act="slot-clear" data-k="${key}">Togli</button></span>`
+      : `<span class="slotcap"><b>${F.label}</b> per ${F.where}</span>`;
+    const drive = c.type === 'video' && !(s && s.assetId)
+      ? `<div class="drivein"><input id="drive-${key}" type="url" data-bind="drive" data-k="${key}" placeholder="oppure link Drive (oltre 20 MB)" value="${esc((s && s.driveUrl) || '')}" aria-label="Link Drive del video ${F.label}"></div>` : '';
+    return `<div class="slotwrap"><label class="slot${filled ? ' filled' : ''}" style="--ar:${F.ar}" data-drop="${key}">
+        <input type="file" hidden accept="${accept}" data-file="${key}">${inner}${busy ? '<span class="busy">Carico…</span>' : ''}</label>${cap}${drive}</div>`;
+  }
+  function carouselHtml(c) {
+    const cards = c.media.carousel;
+    const tiles = cards.map((x, i) => x.pending
+      ? `<div class="card"><div class="thumb"><span class="busy">Carico…</span></div></div>`
+      : `<div class="card"><div class="thumb"><span class="n">${i + 1}</span>${x.assetId ? `<img src="_blob/${esc(x.assetId)}" alt="${esc(x.file)}">` : `<span class="busy">${x.canva ? 'Canva pag. ' + x.canva.page : ''}</span>`}</div>
+         <div class="ctl"><button data-act="card-mv" data-i="${i}" data-d="-1" aria-label="Sposta a sinistra"${i === 0 ? ' disabled' : ''}>←</button><button data-act="card-rm" data-i="${i}" aria-label="Togli scheda">Togli</button><button data-act="card-mv" data-i="${i}" data-d="1" aria-label="Sposta a destra"${i === cards.length - 1 ? ' disabled' : ''}>→</button></div></div>`).join('');
+    const add = cards.length < 10 ? `<label class="cardadd" data-drop="card"><input type="file" hidden multiple accept="image/jpeg,image/png,image/webp" data-file="card">Aggiungi schede<br>1:1 · ${cards.length}/10</label>` : '';
+    return `<div class="cards">${tiles}${add}</div>`;
+  }
+
+  function composer(g) {
+    const c = comp(g), T = TYPES[c.type];
+    const editing = c.editingId && S.ads.get(c.editingId);
+    const v = S.ui.tried === g.id ? validate(g, c, true) : { errs: [], warns: [], brief: [] };
+    const hint = c.type === 'carousel' ? 'Trascina qui da 2 a 10 immagini quadrate (1:1). Titolo e descrizione sono uguali su tutte le schede.'
+      : c.type === 'video' ? 'Trascina qui i due video insieme: li metto da solo nel formato giusto (4:5 e 9:16). MP4 fino a 20 MB; per i file più grandi incolla il link Drive.'
+      : 'Trascina qui le due immagini insieme: le metto da sola nel formato giusto (1:1 e 9:16).';
+    const conf = S.ui.confirm === 'reset:' + g.id;
+    return `<section class="panel" aria-label="Nuova inserzione">
+      <header><h2>${editing ? 'Modifica bozza' : 'Nuova inserzione'}</h2>${editing ? `<span class="mono">${esc(editing.name)}</span>` : ''}</header>
+      <div class="sec"><label class="f">Nome dell'inserzione<input id="c-name" class="mono" data-bind="name" value="${esc(c.name)}" placeholder="es. oss_carosello_mix_v2" autocomplete="off"></label>${suggestHtml(g, c)}</div>
+      <div class="sec"><div class="sec-h"><h3>Tipo</h3></div>
+        <div class="seg" role="group" aria-label="Tipo di inserzione">${Object.entries(TYPES).map(([k, t]) => `<button data-act="type" data-t="${k}" aria-pressed="${c.type === k}">${t.label}</button>`).join('')}</div></div>
+      <div class="sec"><div class="sec-h"><h3>Creative</h3><span class="hint">${c.type === 'carousel' ? 'fino a 10 schede · 1:1' : T.slots.map(k => FORMATS[k].label).join(' + ')}</span></div>
+        <div class="dropall" data-drop="all"><p>${hint}</p>${c.type === 'carousel' ? carouselHtml(c) : `<div class="slots">${T.slots.map(k => slotHtml(c, k)).join('')}</div>`}</div>
+        ${canvaPanel(g, c)}</div>
+      ${presetSection(g, c, 'texts')}
+      ${presetSection(g, c, 'titles')}
+      ${c.type === 'carousel' ? presetSection(g, c, 'descriptions') : ''}
+      ${extrasHtml(g, c)}
+      ${previewHtml(g, c)}
+      ${v.errs.length ? `<div class="issues-box bad">${v.errs.map(m => `<p>${esc(m)}</p>`).join('')}</div>` : ''}
+      ${v.brief.length ? `<div class="issues-box bad"><p><b>Regole del Brief da rispettare</b></p>${v.brief.map(m => `<p>${esc(m)}</p>`).join('')}
+        <label class="deroga"><input type="checkbox" id="c-deroga"${c.deroga ? ' checked' : ''}> Pubblico lo stesso: è una deroga che decido io, solo per questa inserzione.</label></div>` : ''}
+      ${v.warns.length ? `<div class="issues-box warn">${v.warns.map(m => `<p>${esc(m)}</p>`).join('')}</div>` : ''}
+      <div class="actions">
+        <button class="btn primary" data-act="ready">Pubblica</button>
+        <button class="btn" data-act="draft">Salva bozza</button>
+        <span class="spacer"></span>
+        ${conf ? `<span>Svuoto il modulo?</span><button class="btn small danger" data-act="reset-yes">Svuota</button><button class="btn small" data-act="cancel-confirm">No</button>`
+          : `<button class="link" data-act="reset">${editing ? 'Annulla modifica' : 'Svuota'}</button>`}
+      </div>
+    </section>`;
+  }
+
+  function extrasHtml(g, c) {
+    const others = groupsOf(g.brand).filter(x => x.id !== g.id);
+    if (!others.length) return '';
+    const sel = new Set(c.extraIds || []);
+    return `<section class="sec"><div class="sec-h"><h3>Pubblica anche in</h3><span class="hint">stessa creative e stessi testi in altri gruppi di ${g.brand} · ${sel.size ? sel.size + ' selezionati' : 'facoltativo'}</span></div>
+      <div class="extras">${others.map(x => `<label><input type="checkbox" id="x-${esc(x.id)}" data-extra="${esc(x.id)}"${sel.has(x.id) ? ' checked' : ''}> ${esc(x.name)}</label>`).join('')}</div></section>`;
+  }
+  function previewHtml(g, c) {
+    const t = preset(g, 'texts', c.textId), ti = preset(g, 'titles', c.titleId), d = preset(g, 'descriptions', c.descId);
+    const cta = 'Vedi dettagli';
+    const med = (s, ar) => `<div class="ph-m" style="aspect-ratio:${ar}">${s && s.assetId ? (s.kind === 'video' ? `<video src="_blob/${esc(s.assetId)}" muted playsinline preload="metadata"></video>` : `<img src="_blob/${esc(s.assetId)}" alt="">`) : s && s.driveUrl ? 'video da Drive' : s && s.canva ? 'Canva pag. ' + s.canva.page : 'creativa'}</div>`;
+    const full = t ? t.text : '';
+    const short = full.length > 125 ? esc(full.slice(0, 125).trimEnd()) + '<span class="more">… Altro</span>' : esc(full || 'Scegli un testo principale');
+    const head = `<div class="ph-h"><span class="av">${g.brand}</span><div><b>${esc(BRANDS[g.brand].name)}</b><small>Sponsorizzato</small></div></div><div class="ph-t"><span class="tag">Testo principale</span>${short}</div>`;
+    const title = esc(ti ? ti.text : 'Scegli un titolo');
+    let body;
+    if (c.type === 'carousel') {
+      const cards = c.media.carousel.filter(x => !x.pending);
+      const show = (cards.length ? cards : [null, null]).slice(0, 3);
+      body = `<div class="car">${show.map(x => `<div class="cc">${med(x, '1 / 1')}<div class="ph-bar"><span class="ti"><span class="tag">Titolo</span>${title}</span><span class="de"><span class="tag">Descrizione</span>${esc(d ? d.text : 'Scegli una descrizione')}</span><span class="cta">${esc(cta)}</span></div></div>`).join('')}</div>`;
+    } else {
+      const s = c.type === 'video' ? c.media.video['4x5'] : c.media.image['1x1'];
+      body = med(s, c.type === 'video' ? '4 / 5' : '1 / 1') + `<div class="ph-bar"><span class="ti"><span class="tag">Titolo</span>${title}</span><span class="cta">${esc(cta)}</span></div>`;
+    }
+    const legend = c.type === 'carousel'
+      ? `<p><b>Testo principale</b>: il testo sopra il carosello, uno solo per tutta l'inserzione. Meta lo taglia dopo circa 125 caratteri e mette "Altro".</p><p><b>Titolo</b> e <b>Descrizione</b>: stanno sotto ogni scheda. Il titolo è la riga in grassetto, la descrizione la riga piccola sotto. Qui sono uguali su tutte le schede.</p><p>Meta non mostra la descrizione in tutti i posizionamenti: le informazioni importanti mettile nel titolo.</p>`
+      : `<p><b>Testo principale</b>: il testo sopra la creativa. Meta lo taglia dopo circa 125 caratteri e mette "Altro".</p><p><b>Titolo</b>: la riga in grassetto sotto la creativa, accanto al pulsante.</p><p>Qui vedi il formato del feed (${c.type === 'video' ? '4:5' : '1:1'}). Nelle storie e nei reel Meta usa il 9:16.</p>`;
+    return `<section class="sec"><div class="sec-h"><h3>Anteprima nel feed</h3><span class="hint">indicativa, Meta può cambiare i dettagli</span></div>
+      <div class="pvwrap"><div class="phone">${head}${body}</div><div class="pvlegend">${legend}</div></div></section>`;
+  }
+
+  /* ---------- Canva ---------- */
+  function canvaId(str) {
+    const s = String(str || '').trim();
+    const m = s.match(/canva\.com\/design\/(D[A-Za-z0-9_-]{10})/) || s.match(/id:(D[A-Za-z0-9_-]{10})/) || s.match(/^(D[A-Za-z0-9_-]{10})$/);
+    return m ? m[1] : null;
+  }
+  function canvaPage(str) { const m = String(str || '').match(/[?&#]page=(\d+)/); return m ? +m[1] : null; }
+  function canvaErr(e) {
+    const c = e && e.code;
+    if (c === 'server_not_connected') return 'Canva non è collegato: aggiungilo in claude.ai → Impostazioni → Connettori.';
+    if (c === 'needs_reauth') return 'Ricollega Canva in claude.ai → Impostazioni → Connettori.';
+    if (c === 'not_in_manifest' || c === 'approval_required' || c === 'consent_required') return 'Canva non è autorizzato per questa app. Riprova e scegli Consenti.';
+    if (c === 'selection_required') return 'Hai più account Canva collegati: scegli quale usare quando te lo chiede.';
+    if (c === 'tool_error') return 'Canva ha risposto con un errore: ' + (e.message || '');
+    if (c === 'server_unavailable') return 'Canva non risponde in questo momento. Riprova tra poco.';
+    return errMsg(e);
+  }
+  async function canvaCall(tool, input) {
+    if (!S.mcp) throw { code: 'not_granted' };
+    return S.mcp.callTool(CANVA, tool, { ...input, user_intent: CANVA_INTENT });
+  }
+  function b64Blob(data, type) {
+    const bin = atob(data), u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return new Blob([u], { type });
+  }
+  async function canvaSearch() {
+    const C = S.canva; C.loading = true; C.error = null; scheduleRender();
+    try {
+      const input = C.query ? { query: C.query, sort_by: 'relevance', limit: 12 } : { sort_by: 'modified_descending', limit: 12 };
+      const r = await canvaCall('search-designs', input);
+      C.results = (r.payload && r.payload.items) || [];
+    } catch (e) { C.error = canvaErr(e); }
+    C.loading = false; C.searched = true; scheduleRender();
+  }
+  async function canvaOpen(id, pickPage) {
+    const C = S.canva; C.loading = true; C.error = null; C.design = null; C.pages = []; C.sel = new Set(); scheduleRender();
+    try {
+      const r = await canvaCall('read-design', { design_id: id, filter: { fields: ['design_metadata', 'page_metadata'] } });
+      const p = r.payload || {}, md = p.design_metadata || {};
+      C.design = { id, title: md.title || 'Design Canva' };
+      C.pages = (p.page_metadata || []).map(x => ({ n: x.page_number || x.index, id: x.id, w: (x.dimensions || {}).width, h: (x.dimensions || {}).height }));
+      const tot = C.pages.length;
+      C.start = pickPage ? Math.max(0, Math.min(pickPage - 1, tot - PAGE_CHUNK)) : (tot > PAGE_CHUNK ? tot - PAGE_CHUNK : 0);
+    } catch (e) { C.error = canvaErr(e); }
+    C.loading = false; scheduleRender();
+    if (C.design) { loadThumbs(); if (pickPage) pickCanva(pickPage); }
+  }
+  async function loadThumbs() {
+    const C = S.canva, d = C.design; if (!d) return;
+    const want = C.pages.slice(C.start, C.start + PAGE_CHUNK).map(p => p.n).filter(n => !S.thumbs[d.id + ':' + n]);
+    for (let i = 0; i < want.length; i += 12) {
+      const batch = want.slice(i, i + 12);
+      try {
+        const r = await canvaCall('read-design', { design_id: d.id, filter: { fields: ['thumbnails'], thumbnail_pages: batch } });
+        const imgs = (r.content || []).filter(b => b.type === 'image');
+        const listed = (((r.payload || {}).thumbnails) || []).map(t => t.page);
+        const order = listed.length === imgs.length ? listed : batch;
+        imgs.forEach((b, k) => { S.thumbs[d.id + ':' + order[k]] = { data: b.data, mimeType: b.mimeType }; });
+      } catch (e) { C.error = canvaErr(e); scheduleRender(); return; }
+      if (S.canva.design !== d) return;
+      scheduleRender();
+    }
+  }
+  async function pickCanva(n) {
+    const g = curGroup(); if (!g) return;
+    const c = comp(g), C = S.canva, d = C.design; if (!d) return;
+    const pm = C.pages.find(p => p.n === n);
+    if (!pm) { toast('La pagina ' + n + ' non esiste in questo design.', 'bad'); return; }
+    if (c.type === 'video') { toast('Da Canva prendo immagini e caroselli. Per i video usa il file o il link Drive.', 'bad'); return; }
+    const key = ratioKey(pm.w, pm.h), isCar = c.type === 'carousel';
+    let slot;
+    if (isCar) {
+      if (key !== '1x1') { toast('Pagina ' + n + ': è ' + pm.w + '×' + pm.h + '. Le schede del carosello devono essere 1:1.', 'bad'); return; }
+      if (c.media.carousel.length >= 10) { toast('Il carosello ha già 10 schede, il massimo.', 'bad'); return; }
+      slot = rid(); c.media.carousel.push({ pending: slot });
+    } else {
+      if (!key || !TYPES.image.slots.includes(key)) { toast('Pagina ' + n + ': è ' + pm.w + '×' + pm.h + '. Per l\'immagine servono 1:1 e 9:16.', 'bad'); return; }
+      slot = key;
+    }
+    c.busy[slot] = true; render();
+    let item = null;
+    try {
+      let th = S.thumbs[d.id + ':' + n];
+      if (!th) {
+        const r = await canvaCall('read-design', { design_id: d.id, filter: { fields: ['thumbnails'], thumbnail_pages: [n] } });
+        const b = (r.content || []).find(x => x.type === 'image');
+        if (b) { th = { data: b.data, mimeType: b.mimeType }; S.thumbs[d.id + ':' + n] = th; }
+      }
+      let imageText = '';
+      try {
+        const r = await canvaCall('read-design', { design_id: d.id, filter: { fields: ['design_content'], page_indices: [n] } });
+        const p = r.payload;
+        imageText = typeof p === 'string' ? p : (p && typeof p.design_content === 'string' ? p.design_content : '');
+      } catch {}
+      let assetId = null;
+      if (th && S.assets) {
+        try { const type = OK_TYPES.includes(th.mimeType) ? th.mimeType : 'image/png'; const up = await S.assets.upload(b64Blob(th.data, type), { type }); assetId = up.id; } catch {}
+      }
+      item = { canva: { designId: d.id, pageId: pm.id, page: n, title: d.title }, assetId, w: pm.w, h: pm.h, kind: 'image', file: d.title + ' · pag. ' + n, imageText };
+    } catch (e) { toast(canvaErr(e), 'bad'); }
+    if (isCar) {
+      const i = c.media.carousel.findIndex(x => x.pending === slot);
+      if (i >= 0) { if (item) c.media.carousel[i] = item; else c.media.carousel.splice(i, 1); }
+    } else if (item) c.media.image[slot] = item;
+    delete c.busy[slot];
+    if (item) toast('Pagina ' + n + ' aggiunta come ' + (isCar ? 'scheda' : FORMATS[key].label) + '.');
+    scheduleRender();
+  }
+  function canvaPanel(g, c) {
+    const C = S.canva; if (!C.open || c.type === 'video') return '';
+    const close = `<button class="link" data-act="cv-close">Chiudi</button>`;
+    if (!S.mcp) return `<div class="canva"><header><h3>Da Canva</h3>${close}</header><p class="hint">Il collegamento a Canva non è disponibile in questa vista. Apri l'app da claude.ai, con Canva collegato in Impostazioni → Connettori.</p></div>`;
+    let body;
+    if (!C.design) {
+      body = `<form class="crow" data-form="cv-search"><input id="cv-q" placeholder="Cerca un design per nome" value="${esc(C.query)}" autocomplete="off"><button class="btn" type="submit">Cerca</button></form>
+        <form class="crow" data-form="cv-link"><input id="cv-link" placeholder="oppure incolla l'indirizzo del design (canva.com/design/…)" autocomplete="off"><button class="btn" type="submit">Apri</button></form>
+        ${C.loading ? '<p class="hint">Chiedo a Canva…</p>' : ''}
+        <div class="dlist">${(C.results || []).map(r => `<button data-act="cv-open" data-id="${esc(r.id)}"><span class="t">${esc(r.title || 'Senza titolo')}</span><span class="m">${r.page_count || '?'} pag.${r.updated_at ? ' · ' + when(r.updated_at * 1000) : ''}</span></button>`).join('') || (C.searched && !C.loading ? '<p class="empty">Nessun design trovato.</p>' : '')}</div>`;
+    } else {
+      const d = C.design, tot = C.pages.length, end = Math.min(tot, C.start + PAGE_CHUNK);
+      const used = c.bulk ? usedCanvaPages(c.bulk, d.id) : new Set();
+      if (!c.bulk) [...Object.values(c.media.image), ...c.media.carousel].forEach(x => { if (x && x.canva && x.canva.designId === d.id) used.add(x.canva.page); });
+      body = `<div class="pgnav"><button class="link" data-act="cv-back">← Altri design</button><span class="dt">${esc(d.title)}</span><span>${tot} pagine · ${tot ? 'mostro ' + (C.start + 1) + '–' + end : ''}</span></div>
+        <div class="pgnav">
+          <button class="btn small" data-act="cv-range" data-to="first"${C.start === 0 ? ' disabled' : ''}>Prime</button>
+          <button class="btn small" data-act="cv-range" data-to="prev"${C.start === 0 ? ' disabled' : ''} aria-label="Pagine precedenti">‹</button>
+          <button class="btn small" data-act="cv-range" data-to="next"${end >= tot ? ' disabled' : ''} aria-label="Pagine successive">›</button>
+          <button class="btn small" data-act="cv-range" data-to="last"${end >= tot ? ' disabled' : ''}>Ultime</button>
+          <form data-form="cv-jump" class="crow"><input id="cv-jump" inputmode="numeric" placeholder="pag. n°" autocomplete="off"><button class="btn small" type="submit">Vai</button></form>
+        </div>
+        ${c.bulk ? bulkCanvaBar(c.bulk) : hintSingle(c)}
+        <div class="pgrid">${C.pages.slice(C.start, end).map(p => {
+          const k = ratioKey(p.w, p.h), ok = c.type === 'carousel' ? k === '1x1' : (k === '1x1' || k === '9x16');
+          const th = S.thumbs[d.id + ':' + p.n];
+          return `<button class="pg${ok ? '' : ' off'}${used.has(p.n) ? ' used' : ''}${c.bulk && S.canva.sel && S.canva.sel.has(p.n) ? ' picked' : ''}" data-act="${c.bulk ? 'cvb-toggle' : 'cv-pick'}" data-n="${p.n}" title="${p.w}×${p.h}"><span class="im" style="--ar:${p.w} / ${p.h}">${th ? `<img src="data:${esc(th.mimeType)};base64,${th.data}" alt="Pagina ${p.n}">` : (k ? FORMATS[k].label : '')}</span><span>pag. ${p.n} · ${k ? FORMATS[k].label : p.w + '×' + p.h}${used.has(p.n) ? ' · scelta' : ''}</span></button>`;
+        }).join('')}</div>`;
+    }
+    return `<div class="canva"><header><h3>Da Canva</h3>${C.error ? `<span class="chip bad">${esc(C.error)}</span>` : ''}${close}</header>${body}</div>`;
+  }
+
+  function thumbOf(a) {
+    const first = a.type === 'carousel' ? (a.cards || [])[0] : (a.slots || {})['1x1'] || (a.slots || {})['4x5'] || (a.slots || {})['9x16'];
+    return first && first.assetId ? (first.kind === 'video' ? `<video src="_blob/${esc(first.assetId)}" muted preload="metadata"></video>` : `<img src="_blob/${esc(first.assetId)}" alt="">`) : first && first.thumbAssetId ? `<img src="_blob/${esc(first.thumbAssetId)}" alt="">` : (first && first.driveUrl ? 'Drive' : '');
+  }
+  function adRow(a) {
+    const th = thumbOf(a);
+    const what = (a.type === 'carousel' ? (a.cards || []).length + ' schede' : TYPES[a.type] ? TYPES[a.type].label : a.type) + ((a.extraGroupIds || []).length ? ' · +' + a.extraGroupIds.length + ' gruppi' : '');
+    const st = STATUS[a.status] || STATUS.bozza;
+    const k = 'addel:' + a.id;
+    let acts = '';
+    if (S.ui.confirm === k) acts = `<span>Eliminare?</span><button class="link danger" data-act="ad-del-yes" data-id="${esc(a.id)}">Elimina</button><button class="link" data-act="cancel-confirm">No</button>`;
+    else if (a.status === 'bozza' || a.status === 'errore') acts = `<button class="link" data-act="ad-edit" data-id="${esc(a.id)}">Modifica</button><button class="link" data-act="ad-dup" data-id="${esc(a.id)}">Duplica</button><button class="link danger" data-act="ad-del" data-id="${esc(a.id)}">Elimina</button>`;
+    else if (a.status === 'pronta') acts = `<button class="link" data-act="ad-back" data-id="${esc(a.id)}">Riporta in bozza</button><button class="link" data-act="ad-dup" data-id="${esc(a.id)}">Duplica</button>`;
+    else acts = `<button class="link" data-act="ad-dup" data-id="${esc(a.id)}">Duplica</button>${a.metaAdId ? `<span class="mono" style="font-size:12px">ID ${esc(a.metaAdId)}</span>` : ''}`;
+    return `<div class="adrow"><div class="th">${th}</div><span class="nm">${esc(a.name)}</span>
+      <div class="right"><span class="chip ${st.cls}">${st.label}</span><span class="acts">${acts}</span></div>
+      <span class="meta">${what} · ${esc((a.title || '').slice(0, 60))}${a.updatedAt ? ' · ' + when(a.updatedAt) : ''}</span>
+      ${a.note ? `<span class="note">${esc(a.note)}</span>` : ''}</div>`;
+  }
+
+  function viewGroup(id) {
+    const g = S.groups.get(id);
+    if (!g) return `<main class="wrap"><nav class="crumbs"><button data-act="go" data-v="pub">Pubblicazione</button></nav><p class="empty">${S.loaded.g ? 'Questo corso non esiste più.' : 'Carico il corso…'}</p></main>`;
+    const ads = adsOf(g.id);
+    const chips = ['bozza', 'pronta', 'pubblicata'].map(s => `<span class="chip ${STATUS[s].cls}">${countBy(ads, s)} ${STATUS[s].label.toLowerCase()}</span>`).join('');
+    return `<main class="wrap">
+      <nav class="crumbs" aria-label="Percorso"><button data-act="go" data-v="home">Home</button><span>›</span><button data-act="go" data-v="pub">Pubblicazione</button><span>›</span><button data-act="brand" data-b="${g.brand}">${g.brand}</button><span>›</span><span>${esc(g.name)}</span></nav>
+      ${offlineNote()}
+      <div class="ghead"><div><span class="bt">${g.brand}</span><h1>${esc(g.name)}</h1></div><span class="chips">${chips}</span></div>
+      ${settingsPanel(g)}
+      ${composer(g)}
+      <section class="sec"><div class="sec-h"><h3>Inserzioni di questo gruppo</h3><span class="hint">${ads.length}</span></div>
+        <div class="adlist">${ads.map(adRow).join('') || '<p class="empty">Ancora nessuna inserzione. Compila il modulo qui sopra.</p>'}</div></section>
+    </main>`;
+  }
+
+  function viewMon() {
+    return `<main class="wrap">
+      <nav class="crumbs" aria-label="Percorso"><button data-act="go" data-v="home">Home</button><span>›</span><span>Monitoraggio</span></nav>
+      <div class="soonbox"><span class="eyebrow">Step 2 · in costruzione</span><h2>Monitoraggio delle inserzioni</h2>
+        <p>Qui vedrai come va ogni singola inserzione pubblicata dall'app. Il meccanismo lo definiamo insieme; per ora ci sono le soglie del Brief:</p>
+        <ul><li>costo per lead obiettivo: fino a €3,30</li><li>prima di giudicare: almeno €30–40 di spesa (8–12 lead)</li><li>differenze sotto €2,44 di CPL: rumore, non segnale</li></ul></div>
+    </main>`;
+  }
+
+  /* ---------- storico ---------- */
+  const META_ST = { ACTIVE: ['Attiva', 'on'], PAUSED: ['In pausa', ''], ADSET_PAUSED: ['Gruppo in pausa', ''], CAMPAIGN_PAUSED: ['Campagna in pausa', ''], WITH_ISSUES: ['Con problemi', 'bad'], DISAPPROVED: ['Rifiutata', 'bad'], PENDING_REVIEW: ['In revisione', ''], IN_PROCESS: ['In elaborazione', ''], ARCHIVED: ['Archiviata', ''], DELETED: ['Eliminata', 'bad'] };
+  const HIST_PAGE = 60;
+  // le pubblicate dall'app vengono dal db; le altre dall'elenco di Meta che Claude scrive in metaads
+  function histRows() {
+    const meta = new Map(S.meta.map(r => [r[0], r]));
+    const out = [], seen = new Set();
+    for (const a of S.ads.values()) {
+      if (a.status !== 'pubblicata') continue;
+      const id = a.metaAdId ? String(a.metaAdId) : '', m = id ? meta.get(id) : null;
+      if (id) seen.add(id);
+      // l'ora di creazione su Meta è più precisa di publishedAt, che a volte è scritto per tutto il lotto insieme
+      out.push({ src: 'app', key: 'a:' + a.id, name: a.name, brand: a.brand, type: a.type, at: (m && m[3]) || a.publishedAt || a.updatedAt || 0, group: m ? m[4] : a.course, campaign: m ? m[5] : '', st: m ? m[2] : '', metaId: id, ad: a });
+    }
+    const noId = new Set(out.filter(r => !r.metaId).map(r => (r.name || '').toLowerCase()));
+    for (const r of S.meta) {
+      if (seen.has(r[0]) || noId.has(String(r[1]).toLowerCase())) continue;
+      out.push({ src: 'meta', key: 'm:' + r[0], name: r[1], brand: r[7], type: r[6], at: r[3], group: r[4], campaign: r[5], st: r[2], metaId: r[0] });
+    }
+    return out.sort((x, y) => y.at - x.at);
+  }
+  function histFilter(rows) {
+    const H = S.hist, q = H.q.trim().toLowerCase();
+    return rows.filter(r => (H.brand === 'all' || r.brand === H.brand) && (H.src === 'all' || r.src === H.src) && (H.kind === 'all' || r.type === H.kind)
+      && (!q || [r.name, r.group, r.campaign, r.metaId].some(x => String(x || '').toLowerCase().includes(q))));
+  }
+  function dayLabel(ts) {
+    if (!ts) return 'Data non nota';
+    const d = new Date(ts), t = new Date(); t.setHours(0, 0, 0, 0);
+    const d0 = new Date(ts); d0.setHours(0, 0, 0, 0);
+    const diff = Math.round((t - d0) / 86400000);
+    if (diff === 0) return 'Oggi';
+    if (diff === 1) return 'Ieri';
+    return d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  function hour(ts) { try { return ts ? new Date(ts).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : ''; } catch { return ''; } }
+  function histRow(r) {
+    const k = 'h:' + r.key, a = r.ad || {}, st = META_ST[r.st];
+    const stHtml = r.st ? `<span class="mst ${st ? st[1] : ''}">${esc(st ? st[0] : r.st.toLowerCase())}</span>` : '';
+    const src = r.src === 'app' ? '<span class="chip src-app">Dall\'app</span>' : '<span class="chip src-meta">Fuori dall\'app</span>';
+    const kind = TYPES[r.type] ? TYPES[r.type].label : '';
+    const sub = [r.brand, kind, r.group, hour(r.at)].filter(Boolean).map(esc).join(' · ');
+    const info = [
+      ['Origine', r.src === 'app' ? 'Pubblicata dall\'app' : 'Creata su Meta fuori dall\'app (a mano in Gestione inserzioni o con altri strumenti)'],
+      [r.src === 'app' ? 'Pubblicata il' : 'Creata il', r.at ? new Date(r.at).toLocaleString('it-IT', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'non nota'],
+      ['Gruppo di inserzioni', r.group], ['Campagna', r.campaign],
+      ['Tipo', kind],
+      ['Stato su Meta', r.st ? (st ? st[0] : r.st) : r.src === 'app' ? 'si vede dopo il prossimo aggiornamento dell\'elenco' : ''],
+      ['ID inserzione', r.metaId], ['Titolo', a.title], ['Testo principale', a.text], ['Nota', a.note],
+    ].filter(x => x[1]);
+    return `<details class="hrow" data-h="${esc(k)}"${S.ui.settingsOpen[k] ? ' open' : ''}><summary><span class="th">${r.src === 'app' ? thumbOf(a) : 'Meta'}</span><span class="nm">${esc(r.name)}</span><span class="right">${src}${stHtml}</span><span class="meta">${sub}</span></summary>
+      <div class="hbody"><dl>${info.map(([t, v]) => `<dt>${t}</dt><dd${t === 'ID inserzione' ? ' class="mono"' : t === 'Testo principale' ? ' class="fttext"' : ''}>${esc(v)}</dd>`).join('')}</dl></div></details>`;
+  }
+  function histList() {
+    const all = histFilter(histRows()), shown = all.slice(0, S.hist.n);
+    let last = '', html = '';
+    for (const r of shown) { const d = dayLabel(r.at); if (d !== last) { html += `<div class="hday">${esc(d)}</div>`; last = d; } html += histRow(r); }
+    if (!shown.length) html = `<p class="empty">${S.loaded.a && S.loaded.m ? 'Nessuna inserzione con questi filtri.' : 'Carico lo storico…'}</p>`;
+    const left = all.length - shown.length;
+    if (left > 0) html += `<div class="hmore"><button class="btn" data-act="h-more">Mostra altre ${Math.min(HIST_PAGE, left)} · ne restano ${left}</button></div>`;
+    return html;
+  }
+  function viewHist() {
+    const H = S.hist;
+    const base = histRows().filter(r => (H.brand === 'all' || r.brand === H.brand) && (H.kind === 'all' || r.type === H.kind));
+    const nApp = base.filter(r => r.src === 'app').length;
+    const seg = (key, opts, label) => `<div class="seg" role="group" aria-label="${label}">${opts.map(([v, l]) => `<button data-act="h-f" data-k="${key}" data-v="${v}" aria-pressed="${H[key] === v}">${l}</button>`).join('')}</div>`;
+    const fresh = S.metaAt ? `Elenco di Meta letto il ${when(S.metaAt)}.` : 'L\'elenco di Meta non è ancora stato letto.';
+    return `<main class="wrap">
+      <nav class="crumbs" aria-label="Percorso"><button data-act="go" data-v="home">Home</button><span>›</span><span>Storico</span></nav>
+      ${offlineNote()}
+      <div class="ghead"><div><span class="eyebrow">Tutte le inserzioni su Meta, dalla più recente</span><h1>Storico</h1></div></div>
+      <div class="hstats"><div class="stat"><b>${base.length}</b><span>inserzioni in tutto</span></div><div class="stat"><b>${nApp}</b><span>pubblicate dall'app</span></div><div class="stat"><b>${base.length - nApp}</b><span>fuori dall'app</span></div></div>
+      <div class="hfilters">${seg('brand', [['all', 'Tutti'], ['AIC', 'AIC'], ['AIS', 'AIS']], 'Brand')}${seg('kind', [['all', 'Tutti i tipi'], ['image', 'Immagini'], ['video', 'Video'], ['carousel', 'Caroselli']], 'Tipo')}${seg('src', [['all', 'Tutte'], ['app', 'Dall\'app'], ['meta', 'Fuori dall\'app']], 'Chi le ha pubblicate')}
+        <input id="h-q" type="search" data-bind="hq" placeholder="Cerca per nome, corso o ID" value="${esc(H.q)}" autocomplete="off" aria-label="Cerca nello storico"></div>
+      <div class="banner"><p>${fresh} Quelle pubblicate dall'app compaiono subito; quelle fatte a mano su Meta arrivano ogni mattina, oppure subito con il pulsante.</p>
+        <button class="btn small" data-act="hist-run"${S.robot.runs.some(r => r.name === 'storico' && r.status !== 'completed') ? ' disabled>Aggiornamento in corso…' : '>Aggiorna ora'}</button></div>
+      <div class="adlist" id="h-list">${histList()}</div>
+    </main>`;
+  }
+
+  /* ---------- caricamento in blocco ---------- */
+  const KIND_FMTS = { image: ['1x1', '9x16'], video: ['4x5', '9x16'], carousel: ['1x1'] };
+  const KIND_LABEL = { image: 'Immagini', video: 'Video', carousel: 'Carosello' };
+  const MAX_BATCH = 60;
+  const bLocal = {};
+  let bQueue = Promise.resolve();
+  function slug(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim().replace(/[^a-z0-9_-]+/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, ''); }
+  const MESI = 'gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre';
+  function dateKey(t) {
+    const m = String(t || '').toLowerCase().match(new RegExp('(\\d{1,2})\\s*(?:-|–|/|e|al)\\s*(\\d{1,2})\\s*(' + MESI + ')'));
+    return m ? (+m[1]) + '-' + (+m[2]) + ' ' + m[3] : null;
+  }
+  function pickText(g, creativeText) {
+    const l = (g && g.texts) || [];
+    if (!l.some(p => p.label)) return null;
+    const want = dateKey(creativeText) ? 'con data' : 'senza data';
+    const p = l.find(x => (x.label || '').startsWith(want));
+    return p ? p.id : null;
+  }
+  function dateIssues(g, textPreset, creativeText, errs, warns) {
+    if (!g || !textPreset) return;
+    const cd = dateKey(creativeText), td = dateKey(textPreset.text);
+    if (cd && !td && (g.texts || []).some(p => (p.label || '').startsWith('con data'))) warns.push('La creativa ha la data ' + cd + ': di solito va il testo "con data".');
+    if (td && cd && td !== cd) errs.push('Il testo dice ' + td + ', la creativa ' + cd + ': aggiorna la data nel testo del gruppo (Pubblicazione → gruppo → Testo principale → Modifica).');
+    if (td && !cd && creativeText) warns.push('Il testo ha la data ' + td + ', ma nella creativa non la trovo: controlla.');
+  }
+  const CITIES = ['Milano', 'Prato', 'Roma', 'Piacenza', 'Riccione', 'Matera', 'Tortona', 'Torino', 'Firenze', 'Bologna', 'Napoli'];
+  const CITY_CODES = { MI: 'Milano', MILANO: 'Milano', PRATO: 'Prato', RM: 'Roma', PC: 'Piacenza', RN: 'Riccione', MT: 'Matera', TO: 'Torino' };
+  function groupCity(g) {
+    const parts = String(((g && g.settings) || {}).prefix || '').split('_').map(x => x.toUpperCase());
+    for (const p of parts) if (CITY_CODES[p]) return CITY_CODES[p];
+    const n = String((g && g.name) || '').toLowerCase();
+    return CITIES.find(c => n.includes(c.toLowerCase())) || (n.includes('mlano') ? 'Milano' : null);
+  }
+  function citiesIn(t) { return CITIES.filter(c => new RegExp('\\b' + c + '\\b', 'i').test(String(t || ''))); }
+  function cleanPart(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/[^A-Za-z0-9_-]+/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, ''); }
+  function defaultMiddle(b) { return b.origin === 'swipe' ? (b.company ? 'swipe_' + slug(b.company) : 'swipe') : (b.kind === 'video' ? '' : 'creative'); }
+  function batchMiddle(b) { return cleanPart(b.middle) || defaultMiddle(b); }
+  function getBatch(id) {
+    const l = bLocal[id], r = S.batches.get(id);
+    if (l && (!r || (l.updatedAt || 0) >= (r.updatedAt || 0))) return l;
+    return r;
+  }
+  const curBatch = () => getBatch(S.view.id);
+  const batchesSorted = () => [...S.batches.keys()].map(getBatch).filter(Boolean).sort((x, y) => (y.createdAt || 0) - (x.createdAt || 0));
+  const itemOf = (b, id) => (b.items || []).find(x => x.id === id);
+  function mutateBatch(id, fn) {
+    bQueue = bQueue.then(async () => {
+      const cur = getBatch(id); if (!cur) return;
+      const next = JSON.parse(JSON.stringify(cur));
+      next.items = next.items || []; next.drafts = next.drafts || [];
+      fn(next);
+      next.updatedAt = Math.max(Date.now(), (cur.updatedAt || 0) + 1);
+      bLocal[id] = next; scheduleRender();
+      const body = { ...next }; delete body.id;
+      try { await S.db.doc('batches/' + id).set(body); } catch (e) { toast(errMsg(e), 'bad'); }
+    });
+    return bQueue;
+  }
+  function sampleErr(e) {
+    const c = e && e.code;
+    if (c === 'rate_limited') return 'Troppe richieste a Claude in poco tempo: aspetta un minuto e riprova.';
+    if (c === 'not_granted') return 'L\'archivio su GitHub non è collegato: entra di nuovo con il token.';
+    if (c === 'images_unavailable' || c === 'image_rejected') return 'L\'app non riesce a mandare le immagini a Claude. Scrivi a Claude in chat "analizza il lotto" e le leggo io.';
+    if (c === 'sampling_disabled' || c === 'capability_disabled' || c === 'not_declared') return 'Claude non è disponibile in questa vista dell\'app.';
+    if (c === 'refused') return 'Claude ha rifiutato questa richiesta.';
+    return (e && e.message) || 'Claude non ha risposto. Riprova.';
+  }
+  function words(t) { return new Set(String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/).filter(w => w.length > 2)); }
+  function overlap(a, b) {
+    const A = words(a), B = words(b); if (!A.size || !B.size) return null;
+    let i = 0; A.forEach(w => { if (B.has(w)) i++; });
+    return i / Math.min(A.size, B.size);
+  }
+  function baseFile(name) {
+    return String(name || '').toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/(1080\s*x\s*(1080|1920|1350)|1x1|9x16|4x5|feed|story|storie|stories|square|quadrat[oa]|post|reel|verticale)/g, '').replace(/[^a-z0-9]+/g, '');
+  }
+  function textOfDraft(b, d) { return d.itemIds.map(id => itemOf(b, id)).filter(Boolean).map(it => it.text || '').sort((x, y) => y.length - x.length)[0] || ''; }
+  function takenNames(exceptDraft) {
+    const s = new Set();
+    S.ads.forEach(a => { if (a.name) s.add(a.name.toLowerCase()); });
+    (S.metaNames || []).forEach(n => s.add(String(n).toLowerCase()));
+    batchesSorted().forEach(b => (b.drafts || []).forEach(d => { if (d.id !== exceptDraft && d.status !== 'approvata' && d.name) s.add(d.name.toLowerCase()); }));
+    return s;
+  }
+  function nameBase(b, g) {
+    const pre = g && (g.settings || {}).prefix ? cleanPart(g.settings.prefix) : '';
+    return [pre || 'PREFISSO', b.kind === 'video' ? 'vid' : '', batchMiddle(b), b.kind === 'carousel' ? 'carosello' : ''].filter(Boolean).join('_');
+  }
+  function nextName(base, taken) { let n = 1; while (taken.has((base + '_' + n).toLowerCase())) n++; return base + '_' + n; }
+  function newDraft(ids, extra) {
+    return { id: rid(), itemIds: ids, groupId: null, why: '', conf: '', name: '', nameEdited: false, textId: null, titleId: null, descId: null, status: 'bozza', pairNote: '', deroga: false, adId: null, ...extra };
+  }
+  function colorSig(it) {
+    const sigId = it.kind === 'video' ? it.thumbAssetId : it.assetId;
+    if (!sigId) return Promise.resolve(null);
+    return new Promise(res => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas'); c.width = 32; c.height = 32;
+          const x = c.getContext('2d'); x.drawImage(img, 0, 0, 32, 32);
+          const d = x.getImageData(0, 0, 32, 32).data, h = new Array(64).fill(0);
+          for (let i = 0; i < d.length; i += 4) h[(d[i] >> 6) * 16 + (d[i + 1] >> 6) * 4 + (d[i + 2] >> 6)]++;
+          res(h.map(v => v / 1024));
+        } catch { res(null); }
+      };
+      img.onerror = () => res(null);
+      img.src = '_blob/' + sigId;
+    });
+  }
+  function sigSim(a, b) { if (!a || !b) return null; let s = 0; for (let i = 0; i < 64; i++) s += Math.min(a[i], b[i]); return s; }
+  function buildDrafts(b, sigs) {
+    sigs = sigs || {};
+    const used = new Set();
+    (b.drafts || []).filter(d => d.status === 'approvata').forEach(d => d.itemIds.forEach(i => used.add(i)));
+    const items = (b.items || []).filter(it => !used.has(it.id) && !it.discarded).sort((x, y) => (x.order || 0) - (y.order || 0));
+    if (b.kind === 'carousel') {
+      const cards = items.filter(it => it.fmt === '1x1');
+      if (!cards.length) return [];
+      return [newDraft(cards.slice(0, 10).map(c => c.id), { pairNote: cards.length > 10 ? 'Un carosello ha al massimo 10 schede: ho preso le prime 10.' : '' })];
+    }
+    const [fa, fb] = KIND_FMTS[b.kind];
+    const A = items.filter(i => i.fmt === fa), B = items.filter(i => i.fmt === fb);
+    const cand = [];
+    for (const a of A) for (const x of B) {
+      const s = overlap(a.text, x.text);
+      const adj = Math.abs(items.indexOf(a) - items.indexOf(x)) === 1;
+      const same = !a.canva && baseFile(a.file) && baseFile(a.file) === baseFile(x.file);
+      const dur = a.dur && x.dur && Math.abs(a.dur - x.dur) <= 1;
+      const hs = sigSim(sigs[a.id], sigs[x.id]);
+      cand.push({ a, x, s, adj, same, hs, score: (s ?? 0) + (adj ? 0.25 : 0) + (same ? 0.6 : 0) + (dur ? 0.1 : 0) + (hs !== null ? hs * 0.6 : 0) });
+    }
+    cand.sort((p, q) => q.score - p.score);
+    const ua = new Set(), ub = new Set(), out = [];
+    for (const c of cand) {
+      if (ua.has(c.a.id) || ub.has(c.x.id)) continue;
+      const ok = (c.s !== null && c.s >= 0.5) || c.same || (c.adj && (c.s === null || c.s >= 0.3)) || (c.hs !== null && c.hs >= 0.8 && (c.s === null || c.s >= 0.3));
+      if (!ok) continue;
+      ua.add(c.a.id); ub.add(c.x.id);
+      const rival = cand.some(o => o.score >= c.score - 0.1 && ((o.a === c.a && o.x !== c.x && !ub.has(o.x.id)) || (o.x === c.x && o.a !== c.a && !ua.has(o.a.id))));
+      const sure = ((c.s !== null && c.s >= 0.7) || c.same) && !rival;
+      out.push(newDraft([c.a.id, c.x.id], { pairNote: sure ? '' : 'Abbinamento incerto: controlla che le due creative siano la stessa.' }));
+    }
+    for (const i of items) if (!ua.has(i.id) && !ub.has(i.id)) out.push(newDraft([i.id], { pairNote: 'Manca il formato ' + FORMATS[i.fmt === fa ? fb : fa].label + '.' }));
+    const pos = id => items.findIndex(i => i.id === id);
+    return out.sort((p, q) => Math.min(...p.itemIds.map(pos)) - Math.min(...q.itemIds.map(pos)));
+  }
+  function keywordGroup(groups, text) {
+    const W = words(text); let best = null, bs = 0;
+    for (const g of groups) { const gw = [...words(g.name)]; const sc = gw.filter(w => W.has(w)).length / (gw.length || 1); if (sc > bs) { bs = sc; best = g; } }
+    return bs >= 0.5 ? best : null;
+  }
+  async function classifyDrafts(b, drafts) {
+    const groups = groupsOf(b.brand); if (!groups.length) return;
+    const todo = drafts.filter(d => textOfDraft(b, d));
+    if (S.sample && todo.length) {
+      for (let i = 0; i < todo.length; i += 15) {
+        const chunk = todo.slice(i, i + 15);
+        const prompt = `Smisti inserzioni pubblicitarie di ${BRANDS[b.brand].name} (corsi di formazione sportiva) nei gruppi di inserzioni giusti.
+
+Gruppi disponibili (id: nome):
+${groups.map(g => `- ${g.id}: ${g.name}${(g.settings || {}).notes ? ' (' + g.settings.notes.replace(/\s+/g, ' ').slice(0, 160) + ')' : ''}`).join('\n')}
+
+Regole: il gruppo dipende dal corso di cui parla la creativa e, per i corsi in presenza, dalla città. Una creativa che si rivolge a titolari di palestre, centri o società sportive è B2B: se esiste un gruppo B2B di quel corso, scegli quello. Se la creativa parla di una città che non ha un gruppo nell'elenco, NON sceglierne un altro: metti "gruppo": null. Se non sei sicuro scegli il più probabile e metti confidence "bassa". Usa solo gli id dell'elenco.
+
+Creative (id: testo letto nella creativa):
+${chunk.map(d => `- ${d.id}: ${textOfDraft(b, d).replace(/\s+/g, ' ').slice(0, 600)}`).join('\n')}
+
+Rispondi solo con JSON: {"risultati":[{"id":"...","gruppo":"id del gruppo","confidence":"alta" oppure "bassa","motivo":"una frase breve in italiano"}]}`;
+        try {
+          const r = await S.sample.json(prompt, { modelTier: 'default' });
+          for (const x of ((r && r.risultati) || [])) {
+            const d = chunk.find(y => y.id === x.id), g = S.groups.get(x.gruppo);
+            if (d && (x.gruppo === null || x.gruppo === 'null')) { d.noGroup = true; d.why = String(x.motivo || 'Per questa città non c\'è un gruppo su Meta.').slice(0, 200); continue; }
+            if (d && g && g.brand === b.brand && !g.archived) { d.groupId = g.id; d.conf = x.confidence === 'alta' ? 'alta' : 'bassa'; d.why = String(x.motivo || '').slice(0, 200); }
+          }
+        } catch (e) { toast(sampleErr(e), 'bad'); break; }
+      }
+    }
+    for (const d of drafts) if (!d.groupId && !d.noGroup) {
+      const guess = keywordGroup(groups, textOfDraft(b, d));
+      if (guess) { d.groupId = guess.id; d.conf = 'bassa'; d.why = 'Scelto in base alle parole del testo.'; }
+    }
+  }
+  function assignNames(b, drafts) {
+    const taken = takenNames();
+    for (const d of drafts) {
+      const g = S.groups.get(d.groupId);
+      if (g) { d.textId = pickText(g, textOfDraft(b, d)) || firstId(g, 'texts'); d.titleId = firstId(g, 'titles'); d.descId = firstId(g, 'descriptions'); }
+      if (d.nameEdited) continue;
+      d.name = nextName(nameBase(b, g), taken); taken.add(d.name.toLowerCase());
+    }
+  }
+  function videoFrames(url, max) {
+    return new Promise(res => {
+      const v = document.createElement('video'), out = [];
+      v.muted = true; v.preload = 'auto'; v.playsInline = true;
+      let times = [], done = false;
+      const finish = () => { if (!done) { done = true; res(out); } };
+      const next = () => { if (!times.length) return finish(); v.currentTime = times.shift(); };
+      v.onloadedmetadata = () => { const d = v.duration || 1; times = [Math.min(1, d * 0.1), d * 0.5, Math.max(0, d - 0.5)].slice(0, max || 3); next(); };
+      v.onseeked = () => {
+        try {
+          const c = document.createElement('canvas'), s = Math.min(1, 1080 / Math.max(v.videoWidth, v.videoHeight));
+          c.width = Math.round(v.videoWidth * s); c.height = Math.round(v.videoHeight * s);
+          c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+          c.toBlob(bl => { if (bl) out.push(bl); next(); }, 'image/jpeg', 0.85);
+        } catch { finish(); }
+      };
+      v.onerror = finish; setTimeout(finish, 20000);
+      v.src = url;
+    });
+  }
+  async function readTexts(b) {
+    const need = (b.items || []).filter(it => !it.textSource && (it.assetId || (it.frameAssetIds || []).length) && !it.discarded);
+    if (!need.length) return 0;
+    const lim = S.sample ? await S.sample.limits().catch(() => null) : null;
+    if (!lim || !lim.images) { S.bulk.unread = need.length; return 0; }
+    let k = 0;
+    for (const it of need) {
+      k++; S.bulk.step = `Leggo le scritte nelle creative (${k} di ${need.length})…`; scheduleRender();
+      try {
+        let blobs = (it.frameAssetIds || []).length ? await Promise.all(it.frameAssetIds.map(async id => (await fetch('_blob/' + id)).blob()))
+          : it.kind === 'video' ? await videoFrames('_blob/' + it.assetId, lim.images.maxCount) : [await (await fetch('_blob/' + it.assetId)).blob()];
+        blobs = blobs.slice(0, lim.images.maxCount);
+        if (!blobs.length) continue;
+        const res = await S.sample.json(`${it.kind === 'video' ? 'Le immagini sono fotogrammi di uno stesso video pubblicitario.' : 'L\'immagine è un\'inserzione pubblicitaria.'} Trascrivi tutto il testo visibile, parola per parola, senza commenti e senza correggerlo. Rispondi solo con JSON: {"testo": "..."}`, { images: blobs, modelTier: 'quick' });
+        const text = String((res && res.testo) || '').trim();
+        await mutateBatch(b.id, x => { const t = x.items.find(y => y.id === it.id); if (t) { t.text = text; t.textSource = 'claude'; } });
+      } catch (e) {
+        if (e && ['rate_limited', 'not_granted', 'sampling_disabled', 'images_unavailable', 'not_declared', 'capability_disabled'].includes(e.code)) { toast(sampleErr(e), 'bad'); S.bulk.unread = need.length - k + 1; break; }
+      }
+    }
+    return k;
+  }
+  async function analyzeBatch() {
+    const b0 = curBatch(); if (!b0 || S.bulk.running) return;
+    S.bulk.running = true; S.bulk.unread = 0; S.bulk.step = 'Preparo le bozze…'; render();
+    try {
+      await readTexts(b0);
+      await bQueue;
+      S.bulk.step = 'Abbino i due formati…'; scheduleRender();
+      const b1 = curBatch();
+      S.bulk.step = 'Confronto le immagini…'; scheduleRender();
+      const sigs = {};
+      for (const it of (b1.items || []).filter(i => !i.discarded)) sigs[it.id] = await colorSig(it);
+      const drafts = buildDrafts(b1, sigs);
+      S.bulk.step = 'Scelgo il gruppo di inserzioni…'; scheduleRender();
+      await classifyDrafts(b1, drafts);
+      assignNames(b1, drafts);
+      await mutateBatch(b0.id, x => { x.drafts = [...x.drafts.filter(d => d.status === 'approvata'), ...drafts]; x.analyzedAt = Date.now(); });
+      toast(drafts.length ? `Pronte ${drafts.length} bozze: controllale e approva.` : 'Non ci sono creative nuove da preparare.');
+    } catch (e) { toast(errMsg(e), 'bad'); }
+    S.bulk.running = false; S.bulk.step = ''; scheduleRender();
+  }
+  function videoLocalInfo(file) {
+    return new Promise(res => {
+      const url = URL.createObjectURL(file), v = document.createElement('video'), out = { frames: [] };
+      v.muted = true; v.preload = 'auto'; v.playsInline = true;
+      let times = [], done = false;
+      const finish = () => { if (!done) { done = true; URL.revokeObjectURL(url); res(out); } };
+      const next = () => { if (!times.length) return finish(); v.currentTime = times.shift(); };
+      v.onloadedmetadata = () => { out.w = v.videoWidth; out.h = v.videoHeight; out.dur = v.duration; const d = v.duration || 1; times = [Math.min(1, d * 0.1), d * 0.5, Math.max(0, d - 0.5)]; next(); };
+      v.onseeked = () => {
+        try {
+          const c = document.createElement('canvas'), sc = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight));
+          c.width = Math.round(v.videoWidth * sc); c.height = Math.round(v.videoHeight * sc);
+          c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+          c.toBlob(bl => { if (bl) out.frames.push(bl); next(); }, 'image/jpeg', 0.8);
+        } catch { finish(); }
+      };
+      v.onerror = finish; setTimeout(finish, 45000);
+      v.src = url;
+    });
+  }
+  function folderOf(file) {
+    const rel = file._relPath || file.webkitRelativePath || '';
+    return rel.split('/').filter(Boolean).slice(0, -1).join('/');
+  }
+  async function bulkAddFiles(files) {
+    const b = curBatch(); if (!b) return;
+    const fmts = KIND_FMTS[b.kind], wantVideo = b.kind === 'video';
+    files = [...files].sort((x, y) => x.name.localeCompare(y.name, 'it', { numeric: true }));
+    let n = (b.items || []).filter(i => !i.discarded).length, ord = (b.items || []).length;
+    S.bulk.busy = files.length; render();
+    for (const file of files) {
+      try {
+        if (n >= MAX_BATCH) { toast('Un lotto può avere al massimo ' + MAX_BATCH + ' file. Crea un altro lotto per i successivi.', 'bad'); break; }
+        if (file.type.startsWith('video/') !== wantVideo) { toast(file.name + ': in questo lotto vanno ' + (wantVideo ? 'video' : 'immagini') + '.', 'bad'); continue; }
+        if (wantVideo) {
+          // il video resta sul Mac: salvo solo fotogrammi, misure e dove trovarlo
+          const info = await videoLocalInfo(file);
+          if (!info.w) { toast(file.name + ': non riesco ad aprire questo video nel browser. Prova a esportarlo in MP4 (H.264).', 'bad'); continue; }
+          const vkey = ratioKey(info.w, info.h);
+          if (!fmts.includes(vkey)) { toast(file.name + ' è ' + info.w + '×' + info.h + ': nei lotti video servono 4:5 e 9:16.', 'bad'); continue; }
+          const frameIds = [];
+          for (const bl of info.frames) { const up = await S.assets.upload(bl, { type: 'image/jpeg' }); frameIds.push(up.id); }
+          const vitem = { id: rid(), fmt: vkey, w: info.w, h: info.h, assetId: null, thumbAssetId: frameIds[0] || null, frameAssetIds: frameIds, local: true, folder: folderOf(file), bytes: file.size, kind: 'video', file: file.name, text: '', textSource: '', order: ord++, dur: info.dur ? Math.round(info.dur) : null };
+          n++; await mutateBatch(b.id, x => { x.items.push(vitem); });
+          continue;
+        }
+        const d = await dims(file), key = ratioKey(d.w, d.h);
+        if (!fmts.includes(key)) { toast(file.name + ' è ' + d.w + '×' + d.h + ': in questo lotto servono ' + fmts.map(k => FORMATS[k].label).join(' e ') + '.', 'bad'); continue; }
+        const r = await upload(file);
+        const item = { id: rid(), fmt: key, w: d.w, h: d.h, assetId: r.id, bytes: r.sizeBytes, kind: wantVideo ? 'video' : 'image', file: file.name, text: '', textSource: '', order: ord++, dur: d.dur ? Math.round(d.dur) : null };
+        n++; await mutateBatch(b.id, x => { x.items.push(item); });
+      } catch (e) { toast(errMsg(e), 'bad'); }
+      finally { S.bulk.busy = Math.max(0, S.bulk.busy - 1); scheduleRender(); }
+    }
+    S.bulk.busy = 0; scheduleRender();
+  }
+  async function fetchThumbs(designId, pages) {
+    for (let i = 0; i < pages.length; i += 12) {
+      const batch = pages.slice(i, i + 12);
+      const r = await canvaCall('read-design', { design_id: designId, filter: { fields: ['thumbnails'], thumbnail_pages: batch } });
+      const imgs = (r.content || []).filter(x => x.type === 'image');
+      const listed = (((r.payload || {}).thumbnails) || []).map(t => t.page);
+      const order = listed.length === imgs.length ? listed : batch;
+      imgs.forEach((x, k) => { S.thumbs[designId + ':' + order[k]] = { data: x.data, mimeType: x.mimeType }; });
+    }
+  }
+  async function bulkAddCanva() {
+    const b = curBatch(), C = S.canva, d = C.design; if (!b || !d) return;
+    const pages = [...C.sel].sort((x, y) => x - y); if (!pages.length) return;
+    const fmts = KIND_FMTS[b.kind];
+    C.sel = new Set(); S.bulk.busy = pages.length; scheduleRender();
+    try { await fetchThumbs(d.id, pages.filter(n => !S.thumbs[d.id + ':' + n])); } catch (e) { toast(canvaErr(e), 'bad'); }
+    let n = (b.items || []).filter(i => !i.discarded).length, ord = (b.items || []).length;
+    for (const pg of pages) {
+      try {
+        const pm = C.pages.find(p => p.n === pg); if (!pm) continue;
+        const key = ratioKey(pm.w, pm.h);
+        if (!fmts.includes(key)) continue;
+        if (n >= MAX_BATCH) { toast('Un lotto può avere al massimo ' + MAX_BATCH + ' creative.', 'bad'); break; }
+        let text = '';
+        try {
+          const r = await canvaCall('read-design', { design_id: d.id, filter: { fields: ['design_content'], page_indices: [pg] } });
+          const p = r.payload; text = typeof p === 'string' ? p : (p && typeof p.design_content === 'string' ? p.design_content : '');
+        } catch {}
+        const th = S.thumbs[d.id + ':' + pg]; let assetId = null;
+        if (th && S.assets) { try { const type = OK_TYPES.includes(th.mimeType) ? th.mimeType : 'image/png'; const up = await S.assets.upload(b64Blob(th.data, type), { type }); assetId = up.id; } catch {} }
+        const item = { id: rid(), fmt: key, w: pm.w, h: pm.h, assetId, kind: 'image', canva: { designId: d.id, pageId: pm.id, page: pg, title: d.title }, file: d.title + ' · pag. ' + pg, text, textSource: 'canva', order: ord++ };
+        n++; await mutateBatch(b.id, x => { x.items.push(item); });
+      } catch (e) { toast(canvaErr(e), 'bad'); }
+      finally { S.bulk.busy = Math.max(0, S.bulk.busy - 1); scheduleRender(); }
+    }
+    S.bulk.busy = 0; toast('Pagine aggiunte al lotto.'); scheduleRender();
+  }
+  function draftCheck(b, d) {
+    const errs = [], warns = [], brief = [];
+    const g = S.groups.get(d.groupId);
+    const its = d.itemIds.map(id => itemOf(b, id)).filter(Boolean);
+    if (b.kind === 'carousel') { if (its.length < 2) errs.push('Il carosello ha bisogno di almeno 2 schede.'); }
+    else for (const k of KIND_FMTS[b.kind]) if (!its.some(i => i.fmt === k)) errs.push('Manca il formato ' + FORMATS[k].label + '.');
+    if (!g) errs.push(d.noGroup ? 'Nessun gruppo adatto su Meta' + (d.why ? ': ' + d.why : '.') + ' Scartala o scegli il gruppo a mano.' : 'Scegli il gruppo di inserzioni.');
+    const name = (d.name || '').trim();
+    if (!name) errs.push('Manca il nome.');
+    else if (name.includes('PREFISSO')) errs.push('Manca il prefisso del corso: impostalo nelle impostazioni del gruppo "' + (g ? g.name : '') + '", poi riscegli il gruppo.');
+    else if (takenNames(d.id).has(name.toLowerCase())) errs.push('Il nome "' + name + '" esiste già.');
+    if (g) {
+      if (!d.textId || !preset(g, 'texts', d.textId)) errs.push('Scegli il testo principale (salvalo prima nel gruppo, se non c\'è).');
+      if (!d.titleId || !preset(g, 'titles', d.titleId)) errs.push('Scegli il titolo.');
+      if (b.kind === 'carousel' && (!d.descId || !preset(g, 'descriptions', d.descId))) errs.push('Scegli la descrizione delle schede.');
+      const copy = [preset(g, 'texts', d.textId), preset(g, 'titles', d.titleId), b.kind === 'carousel' ? preset(g, 'descriptions', d.descId) : null].filter(Boolean);
+      for (const p of copy) for (const i of checkCopy(p.text, g)) (i.level === 'bad' ? brief : warns).push(i.msg);
+      for (const it of its) if (it.text) for (const i of checkCopy(it.text, g)) (i.level === 'bad' ? brief : warns).push('Nella creativa: ' + i.msg);
+      dateIssues(g, preset(g, 'texts', d.textId), textOfDraft(b, d), errs, warns);
+      const gc = groupCity(g), perItem = its.map(it => citiesIn(it.text)), cc = [...new Set(perItem.flat())];
+      if (gc && cc.length && cc.some(c => c !== gc)) errs.push('La creativa parla di ' + cc.join(', ') + ', ma il gruppo è di ' + gc + '. Se per quella città non c\'è ancora un gruppo su Meta, scartala per ora.');
+      if (perItem.filter(x => x.length).length > 1 && new Set(perItem.filter(x => x.length).map(x => x.join(','))).size > 1) errs.push('I due formati parlano di città diverse (' + perItem.map((x, k) => (its[k].file || '') + ': ' + (x.join(', ') || '?')).join(' · ') + '). Separali e riabbinali.');
+    }
+    if (d.conf === 'bassa') warns.push('Gruppo da verificare' + (d.why ? ': ' + d.why : '.'));
+    if (d.pairNote && !errs.some(e => e.startsWith('Manca il formato'))) warns.push(d.pairNote);
+    if (its.some(i => !i.text)) warns.push('Testo della creativa non letto: il gruppo va controllato a mano.');
+    return { errs: [...new Set(errs)], warns: [...new Set(warns)], brief: [...new Set(brief)] };
+  }
+  async function approveDraft(b, d, quiet) {
+    const v = draftCheck(b, d);
+    if (v.errs.length) { if (!quiet) toast(v.errs[0], 'bad'); return false; }
+    if (v.brief.length && !d.deroga) { if (!quiet) toast('Viola una regola del Brief: correggi o spunta la deroga.', 'bad'); return false; }
+    const g = S.groups.get(d.groupId), its = d.itemIds.map(id => itemOf(b, id)).filter(Boolean);
+    const toSlot = it => ({ assetId: it.assetId || null, w: it.w, h: it.h, bytes: it.bytes || null, file: it.file, kind: it.kind, canva: it.canva || null, imageText: it.text || '', dur: it.dur || null, local: !!it.local, folder: it.folder || '', thumbAssetId: it.thumbAssetId || null, previewAssetId: it.previewAssetId || null, drive: it.drive || null });
+    const slots = {}, cards = [];
+    if (b.kind === 'carousel') its.forEach(it => cards.push(toSlot(it))); else its.forEach(it => { slots[it.fmt] = toSlot(it); });
+    const t = preset(g, 'texts', d.textId), ti = preset(g, 'titles', d.titleId), de = preset(g, 'descriptions', d.descId);
+    const now = Date.now();
+    const body = { groupId: g.id, brand: g.brand, course: g.name, name: d.name.trim(), type: b.kind, slots, cards, text: t ? t.text : '', title: ti ? ti.text : '', description: b.kind === 'carousel' && de ? de.text : '', extraGroupIds: [], status: 'pronta', note: '', batchId: b.id, deroga: d.deroga && v.brief.length ? v.brief : [], createdAt: now, updatedAt: now, readyAt: now };
+    const ref = S.db.collection('ads').doc();
+    if (!await attempt(() => ref.set(body))) return false;
+    await mutateBatch(b.id, x => { const y = x.drafts.find(z => z.id === d.id); if (y) { y.status = 'approvata'; y.adId = ref.id; } });
+    return true;
+  }
+
+  function viewBulk() {
+    const list = batchesSorted();
+    const rows = list.map(b => {
+      const ds = b.drafts || [], ap = ds.filter(d => d.status === 'approvata').length, live = (b.items || []).filter(i => !i.discarded).length;
+      return `<button class="grow" data-act="open-batch" data-id="${esc(b.id)}"><span class="g-name">${esc(batchMiddle(b) || 'lotto senza nome')}</span><span class="g-sub">${b.brand} · ${KIND_LABEL[b.kind]} · ${b.origin === 'swipe' ? 'swipe ' + esc(b.company || '') : 'nostre'} · ${live} file · ${when(b.createdAt)}</span><span class="chips">${ds.length - ap ? `<span class="chip">${ds.length - ap} da approvare</span>` : ''}${ap ? `<span class="chip st-ready">${ap} approvate</span>` : ''}</span></button>`;
+    }).join('');
+    return `<main class="wrap">
+      <nav class="crumbs" aria-label="Percorso"><button data-act="go" data-v="home">Home</button><span>›</span><span>Caricamento in blocco</span></nav>
+      ${offlineNote()}
+      <section class="panel" aria-label="Nuovo lotto">
+        <header><h2>Nuovo lotto</h2><span class="hint">carichi tante creative insieme: l'app le accoppia, sceglie il gruppo e dà il nome</span></header>
+        <form class="lotform" data-form="newbatch">
+          <label class="f">Brand<select id="nb-brand" name="brand"><option value="AIC">AIC · Accademia Italiana Calcio</option><option value="AIS">AIS · Accademia Italiana Sportiva</option></select></label>
+          <label class="f">Tipo<select id="nb-kind" name="kind"><option value="image">Immagini (1:1 + 9:16)</option><option value="video">Video (4:5 + 9:16)</option><option value="carousel">Carosello (schede 1:1)</option></select></label>
+          <label class="f">Origine<select id="nb-origin" name="origin"><option value="nostre">Creative nostre</option><option value="swipe">Swipe (copiate da un'altra azienda)</option></select></label>
+          <label class="f">Azienda copiata<input id="nb-company" name="company" placeholder="solo per gli swipe, es. aulab" autocomplete="off"></label>
+          <label class="f full">Nome del lotto<input id="nb-middle" name="middle" class="mono" placeholder="parte centrale del nome; vuoto = creative, oppure swipe_azienda" autocomplete="off"></label>
+          <div class="full sactions"><button class="btn primary" type="submit">Crea il lotto</button><span class="hint mono">prefisso_[vid_]nome-del-lotto_[carosello_]numero</span></div>
+        </form>
+      </section>
+      <section class="sec"><div class="sec-h"><h3>Lotti</h3><span class="hint">${list.length}</span></div>
+        <div class="glist">${rows || '<p class="empty">Ancora nessun lotto. Creane uno qui sopra.</p>'}</div></section>
+    </main>`;
+  }
+
+  function itemThumb(it, h) {
+    const inner = it.assetId ? (it.kind === 'video' ? `<video src="_blob/${esc(it.assetId)}" muted preload="metadata" playsinline></video>` : `<img src="_blob/${esc(it.assetId)}" alt="${esc(it.file)}">`) : it.thumbAssetId ? `<img src="_blob/${esc(it.thumbAssetId)}" alt="${esc(it.file)}">` : `<span>${esc(FORMATS[it.fmt] ? FORMATS[it.fmt].label : '')}</span>`;
+    return `<span class="dth" style="--ar:${it.w} / ${it.h};height:${h}px">${inner}${it.previewAssetId ? '<span class="play" aria-hidden="true">▶</span>' : ''}<span class="fl">${FORMATS[it.fmt] ? FORMATS[it.fmt].label : ''}</span></span>`;
+  }
+  function draftCard(b, d) {
+    const its = d.itemIds.map(id => itemOf(b, id)).filter(Boolean);
+    const g = S.groups.get(d.groupId);
+    if (d.status === 'approvata') {
+      const ad = S.ads.get(d.adId);
+      return `<article class="draft done"><div class="dthumbs">${its.map(it => `<button class="thbtn" data-act="lightbox" data-id="${esc(d.id)}" title="${it.previewAssetId ? 'Guarda i video' : 'Apri in grande'}">${itemThumb(it, 56)}</button>`).join('')}</div><div class="dbody"><div class="dhead"><span class="chip st-done">Approvata</span><span class="mono">${esc(d.name)}</span><span class="hint">${esc(g ? g.name : '')}${ad ? ' · ' + (STATUS[ad.status] || STATUS.bozza).label.toLowerCase() : ''}</span>${ad && ad.status === 'pronta' ? `<span class="spacer" style="flex:1"></span>${S.ui.confirm === 'unap:' + d.id ? `<span>Annullo l'approvazione?</span><button class="btn small danger" data-act="bd-unapprove-yes" data-id="${esc(d.id)}">Sì, annulla</button><button class="btn small" data-act="cancel-confirm">No</button>` : `<button class="link" data-act="bd-unapprove" data-id="${esc(d.id)}">Annulla approvazione</button>`}` : ''}</div></div></article>`;
+    }
+    const v = draftCheck(b, d);
+    const state = v.errs.length || v.brief.length ? 'bad' : v.warns.length ? 'warn' : 'ok';
+    const chip = state === 'ok' ? '<span class="chip st-done">Pronta da approvare</span>' : state === 'warn' ? '<span class="chip warn">Da verificare</span>' : '<span class="chip bad">Da sistemare</span>';
+    const groups = groupsOf(b.brand);
+    const opt = (kind, sel) => { const l = g ? (g[kind] || []) : []; return l.length ? l.map(p => `<option value="${esc(p.id)}"${p.id === sel ? ' selected' : ''}>${p.label ? '[' + esc(p.label) + '] ' : ''}${esc(p.text.replace(/\s+/g, ' ').slice(0, 70))}${p.text.length > 70 ? '…' : ''}</option>`).join('') : '<option value="">nessuno salvato in questo gruppo</option>'; };
+    const singles = d.itemIds.length === 1 && b.kind !== 'carousel'
+      ? (b.drafts || []).filter(x => x.id !== d.id && x.status !== 'approvata' && x.itemIds.length === 1 && itemOf(b, x.itemIds[0]) && itemOf(b, x.itemIds[0]).fmt !== (its[0] || {}).fmt) : [];
+    const read = textOfDraft(b, d);
+    const h = b.kind === 'carousel' ? 72 : 120;
+    return `<article class="draft">
+      <div class="dthumbs">${its.map(it => {
+        const cs = citiesIn(it.text), gc = groupCity(g), bad = gc && cs.length && !cs.includes(gc);
+        return `<button class="thbtn" data-act="lightbox" data-id="${esc(d.id)}" title="${it.previewAssetId ? 'Guarda i video' : 'Apri in grande'}">${itemThumb(it, h)}<span class="thcap${bad ? ' bad' : ''}">${cs.length ? cs.join(', ') : 'città non letta'}</span><span class="thfile">${esc(it.file)}</span></button>`;
+      }).join('')}</div>
+      <div class="dbody">
+        <div class="dhead">${chip}${d.conf === 'alta' ? '<span class="hint">gruppo scelto con sicurezza</span>' : ''}</div>
+        <div class="drow">
+          <label class="f">Nome dell'inserzione<input id="bd-name-${esc(d.id)}" class="mono" data-bd="name" data-id="${esc(d.id)}" value="${esc(d.name)}" autocomplete="off"></label>
+          <label class="f">Gruppo di inserzioni<select id="bd-group-${esc(d.id)}" data-bd="group" data-id="${esc(d.id)}"><option value="">scegli…</option>${groups.map(x => `<option value="${esc(x.id)}"${x.id === d.groupId ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+        </div>
+        <div class="drow">
+          <label class="f">Testo principale<select id="bd-text-${esc(d.id)}" data-bd="textId" data-id="${esc(d.id)}">${opt('texts', d.textId)}</select></label>
+          <label class="f">${b.kind === 'carousel' ? 'Titolo delle schede' : 'Titolo'}<select id="bd-title-${esc(d.id)}" data-bd="titleId" data-id="${esc(d.id)}">${opt('titles', d.titleId)}</select></label>
+          ${b.kind === 'carousel' ? `<label class="f">Descrizione delle schede<select id="bd-desc-${esc(d.id)}" data-bd="descId" data-id="${esc(d.id)}">${opt('descriptions', d.descId)}</select></label>` : ''}
+        </div>
+        ${(() => { const tp = g && preset(g, 'texts', d.textId), tt = g && preset(g, 'titles', d.titleId), de = g && b.kind === 'carousel' && preset(g, 'descriptions', d.descId); const key = 'ft:' + d.id;
+          return tp ? `<details class="fulltext" data-ft="${esc(key)}"${S.ui.settingsOpen[key] ? ' open' : ''}><summary>Leggi il testo completo dell'inserzione</summary><div class="ftbox"><span class="tag">Testo principale</span><div class="fttext">${esc(tp.text)}</div>${tt ? `<span class="tag">Titolo</span><div class="fttext">${esc(tt.text)}</div>` : ''}${de ? `<span class="tag">Descrizione</span><div class="fttext">${esc(de.text)}</div>` : ''}</div></details>` : ''; })()}
+        ${read ? `<p class="dread"><b>Testo letto nella creativa:</b> ${esc(read.replace(/\s+/g, ' ').slice(0, 220))}${read.length > 220 ? '…' : ''}</p>` : ''}
+        ${v.errs.length ? `<div class="issues-box bad">${v.errs.map(m => `<p>${esc(m)}</p>`).join('')}</div>` : ''}
+        ${v.brief.length ? `<div class="issues-box bad"><p><b>Regole del Brief</b></p>${v.brief.map(m => `<p>${esc(m)}</p>`).join('')}<label class="deroga"><input type="checkbox" id="bd-der-${esc(d.id)}" data-bd="deroga" data-id="${esc(d.id)}"${d.deroga ? ' checked' : ''}> Pubblico lo stesso: è una deroga che decido io, solo per questa inserzione.</label></div>` : ''}
+        ${v.warns.length ? `<div class="issues-box warn">${v.warns.map(m => `<p>${esc(m)}</p>`).join('')}</div>` : ''}
+        <div class="actions">
+          <button class="btn primary" data-act="bd-approve" data-id="${esc(d.id)}">Approva</button>
+          ${d.itemIds.length === 2 ? `<button class="link" data-act="bd-split" data-id="${esc(d.id)}">Separa i due formati</button>` : ''}
+          ${singles.length ? `<label class="f inline">Abbina con<select id="bd-merge-${esc(d.id)}" data-bd="merge" data-id="${esc(d.id)}"><option value="">scegli…</option>${singles.map(x => { const it = itemOf(b, x.itemIds[0]); return `<option value="${esc(x.id)}">${esc(it.file)} (${FORMATS[it.fmt].label})</option>`; }).join('')}</select></label>` : ''}
+          <span class="spacer"></span>
+          ${S.ui.confirm === 'bddel:' + d.id ? `<span>Scartare queste creative?</span><button class="btn small danger" data-act="bd-discard-yes" data-id="${esc(d.id)}">Scarta</button><button class="btn small" data-act="cancel-confirm">No</button>` : `<button class="link danger" data-act="bd-discard" data-id="${esc(d.id)}">Scarta</button>`}
+        </div>
+      </div>
+    </article>`;
+  }
+  function lightboxHtml(b) {
+    const d = S.ui.lightbox && (b.drafts || []).find(x => x.id === S.ui.lightbox); if (!d) return '';
+    const its = d.itemIds.map(id => itemOf(b, id)).filter(Boolean);
+    const pics = it => it.assetId && it.kind !== 'video' ? [it.assetId] : (it.frameAssetIds && it.frameAssetIds.length ? it.frameAssetIds : (it.thumbAssetId ? [it.thumbAssetId] : []));
+    const vids = its.filter(it => it.previewAssetId).length;
+    const media = it => it.previewAssetId
+      ? `<video class="lbvid" src="_blob/${esc(it.previewAssetId)}" controls playsinline preload="metadata"${it.thumbAssetId ? ` poster="_blob/${esc(it.thumbAssetId)}"` : ''}></video>`
+      : `<div class="lbpics">${pics(it).map(id => `<img src="_blob/${esc(id)}" alt="">`).join('') || '<p class="hint">nessuna anteprima</p>'}</div>${it.kind === 'video' ? '<p class="hint">Qui vedi solo 3 fotogrammi. Per guardare il video premi "Crea le anteprime" nel riquadro Drive del lotto.</p>' : ''}`;
+    return `<div class="lb" role="dialog" aria-label="Anteprima grande">
+      <div class="lbin"><div class="lbhead"><b class="mono">${esc(d.name)}</b><button class="btn small" data-act="lightbox-close">Chiudi</button></div>
+      ${vids > 1 ? `<div class="lbbar"><button class="btn small primary" data-act="lb-sync">▶ Guardali insieme dall'inizio</button><button class="btn small" data-act="lb-pause">Pausa</button><span class="hint">partono nello stesso istante; l'audio è solo del primo, per non sentirlo doppio</span></div>` : ''}
+      ${d.pairNote ? `<div class="issues-box warn"><p>${esc(d.pairNote)}</p></div>` : ''}
+      <div class="lbcols">${its.map(it => `<div class="lbcol"><p><b>${FORMATS[it.fmt] ? FORMATS[it.fmt].label : ''}</b> · ${esc(it.file)}${it.local ? ' · sul Mac in ' + esc(it.folder || '?') : ''}</p>
+        ${media(it)}
+        <p class="hint">Città letta: <b>${citiesIn(it.text).join(', ') || '—'}</b></p>
+        <div class="fttext small">${esc(it.text || 'testo non letto')}</div></div>`).join('')}</div></div></div>`;
+  }
+  function viewBatch(id) {
+    const b = getBatch(id);
+    if (!b) return `<main class="wrap"><nav class="crumbs"><button data-act="go" data-v="bulk">Caricamento in blocco</button></nav><p class="empty">${S.loaded.b ? 'Questo lotto non esiste più.' : 'Carico il lotto…'}</p></main>`;
+    const items = (b.items || []).filter(i => !i.discarded);
+    const inApproved = new Set(); (b.drafts || []).filter(d => d.status === 'approvata').forEach(d => d.itemIds.forEach(i => inApproved.add(i)));
+    const drafts = b.drafts || [];
+    const open = drafts.filter(d => d.status !== 'approvata');
+    const clean = open.filter(d => { const v = draftCheck(b, d); return !v.errs.length && !v.brief.length && !v.warns.length; });
+    const fmtHint = KIND_FMTS[b.kind].map(k => FORMATS[k].label).join(' + ');
+    const pseudo = { type: b.kind === 'carousel' ? 'carousel' : 'image', media: { image: {}, video: {}, carousel: [] }, bulk: b };
+    const conf = S.ui.confirm === 'delbatch:' + b.id;
+    return `<main class="wrap">
+      <nav class="crumbs" aria-label="Percorso"><button data-act="go" data-v="home">Home</button><span>›</span><button data-act="go" data-v="bulk">Caricamento in blocco</button><span>›</span><span>${esc(batchMiddle(b) || 'lotto')}</span></nav>
+      ${offlineNote()}
+      <div class="ghead"><div><span class="bt">${b.brand} · ${KIND_LABEL[b.kind]}</span><h1 class="mono">${esc(batchMiddle(b) || 'lotto senza nome')}</h1></div>
+        <span class="chips"><span class="chip">${b.origin === 'swipe' ? 'swipe da ' + esc(b.company || '?') : 'creative nostre'}</span><span class="chip">${items.length} file</span></span></div>
+      <details class="settings" data-gid="batch-${esc(b.id)}"${S.ui.settingsOpen['batch-' + b.id] ? ' open' : ''}>
+        <summary>Impostazioni del lotto</summary>
+        <form class="sgrid" data-form="batchset">
+          <label class="f">Brand<select id="bs-brand" name="brand"><option value="AIC"${b.brand === 'AIC' ? ' selected' : ''}>AIC · Accademia Italiana Calcio</option><option value="AIS"${b.brand === 'AIS' ? ' selected' : ''}>AIS · Accademia Italiana Sportiva</option></select></label>
+          <label class="f">Origine<select id="bs-origin" name="origin"><option value="nostre"${b.origin !== 'swipe' ? ' selected' : ''}>Creative nostre</option><option value="swipe"${b.origin === 'swipe' ? ' selected' : ''}>Swipe</option></select></label>
+          <label class="f">Azienda copiata<input id="bs-company" name="company" value="${esc(b.company || '')}"></label>
+          <label class="f full">Nome del lotto (parte centrale)<input id="bs-middle" name="middle" class="mono" value="${esc(b.middle || '')}" placeholder="${esc(defaultMiddle(b) || 'obbligatorio per i video nostri')}"></label>
+          <div class="full sactions"><button class="btn primary" type="submit">Salva</button><span class="hint">I nomi delle bozze si aggiornano alla prossima preparazione.</span><span class="spacer" style="flex:1"></span>
+            ${conf ? `<span>Elimino il lotto e le bozze non approvate?</span><button type="button" class="btn small danger" data-act="delbatch-yes">Elimina</button><button type="button" class="btn small" data-act="cancel-confirm">No</button>` : `<button type="button" class="link danger" data-act="delbatch">Elimina lotto</button>`}</div>
+        </form>
+      </details>
+      <section class="panel" aria-label="Creative del lotto">
+        <header><h2>Creative</h2><span class="hint">${fmtHint} · fino a ${MAX_BATCH} file</span></header>
+        <div class="dropall" data-drop="bulk">
+          <div class="fromcanva"><label class="btn">Scegli dal Mac<input type="file" hidden multiple accept="${b.kind === 'video' ? 'video/mp4,video/quicktime,video/webm,.mov' : 'image/jpeg,image/png,image/webp'}" data-file="bulk"></label><label class="btn">${b.kind === 'video' ? 'Scegli la cartella dei video' : 'Scegli una cartella'}<input type="file" hidden webkitdirectory multiple data-file="bulk"></label><span class="hint">oppure trascina qui i file o un'intera cartella. ${b.kind === 'video' ? 'L\'app prende dal Mac solo 3 fotogrammi e le misure. <b>Gli originali devono stare nella cartella Drive delle ads</b>: il robot li cerca lì per nome e peso quando pubblica. Non rinominarli finché non sono pubblicati.' : 'L\'ordine dei file aiuta ad accoppiare i formati.'}</span></div>
+          ${items.length ? `<div class="items">${items.map(it => `<div class="it">${itemThumb(it, 96)}<span>${esc((it.canva ? 'pag. ' + it.canva.page : it.file).slice(0, 22))}</span><span>${it.local ? 'sul Mac' + (it.folder ? ' · ' + esc(it.folder.split('/').pop()) : '') + ' · ' + mb(it.bytes) : ''}</span><span>${it.textSource ? 'testo letto' : 'testo da leggere'}</span>${inApproved.has(it.id) ? '' : `<button class="link danger" data-act="bi-remove" data-id="${esc(it.id)}">Togli</button>`}</div>`).join('')}</div>` : ''}
+        </div>
+        ${b.kind === 'video' ? driveBox(b) : ''}
+        ${S.bulk.busy ? `<p class="progress">Aggiungo le creative… ne mancano ${S.bulk.busy}</p>` : ''}
+        ${S.bulk.running ? `<p class="progress">${esc(S.bulk.step)}</p>` : ''}
+        ${S.bulk.unread && !S.bulk.running ? `<p class="issues-box warn">${S.bulk.unread} creative senza testo letto: l'app non è riuscita a mandarle a Claude. Scrivi a Claude in chat "analizza il lotto ${esc(batchMiddle(b))}" e le leggo io.</p>` : ''}
+        <div class="actions"><button class="btn primary" data-act="bulk-analyze"${S.bulk.running || S.bulk.busy || !items.length ? ' disabled' : ''}>${open.length ? 'Prepara di nuovo le bozze' : 'Prepara le bozze'}</button>
+          <span class="hint">${open.length ? 'rifà le bozze non ancora approvate; quelle approvate restano' : 'accoppia i formati dal nome dei file, sceglie il gruppo e dà il nome'}</span></div>
+      </section>
+      ${drafts.length ? `<section class="sec"><div class="sec-h"><h3>Bozze</h3><span class="hint">${open.length} da approvare · ${drafts.length - open.length} approvate</span>
+        ${clean.length ? `<button class="btn small" data-act="bd-approve-all">Approva le ${clean.length} senza avvisi</button>` : ''}</div>
+        <div class="drafts">${drafts.map(d => draftCard(b, d)).join('')}</div></section>` : ''}
+      ${lightboxHtml(b)}
+    </main>`;
+  }
+
+  function usedCanvaPages(b, designId) {
+    const s = new Set();
+    (b.items || []).forEach(it => { if (!it.discarded && it.canva && it.canva.designId === designId) s.add(it.canva.page); });
+    return s;
+  }
+  function hintSingle(c) {
+    return `<p class="hint">${c.type === 'carousel' ? "Tocca le pagine 1:1 nell'ordine delle schede." : 'Tocca la pagina 1:1 e la pagina 9:16: vanno da sole nel formato giusto.'} Le pagine sbiadite non hanno il formato giusto.</p>`;
+  }
+  function bulkCanvaBar(b) {
+    const n = S.canva.sel ? S.canva.sel.size : 0;
+    return `<p class="hint">Tocca le pagine da aggiungere al lotto (${KIND_FMTS[b.kind].map(k => FORMATS[k].label).join(' e ')}). Quelle sbiadite non hanno il formato giusto, quelle bordate sono già nel lotto.</p>
+      <div class="pgnav"><button class="btn small" data-act="cvb-all">Seleziona tutte queste</button><button class="btn small" data-act="cvb-none"${n ? '' : ' disabled'}>Deseleziona</button><button class="btn small primary" data-act="cvb-add"${n && !S.bulk.busy ? '' : ' disabled'}>Aggiungi ${n} ${n === 1 ? 'pagina' : 'pagine'} al lotto</button></div>`;
+  }
+  function suggestHtml(g, c) {
+    if (c.editingId) return '';
+    const base = nameBase({ kind: c.type, origin: 'nostre', middle: 'creative' }, g);
+    if (base.includes('PREFISSO')) return '<span class="hint">Imposta il prefisso del corso nelle impostazioni del gruppo e qui ti propongo il nome.</span>';
+    const nm = nextName(base, takenNames());
+    return `<span class="hint">Nome suggerito: <button class="link mono" data-act="c-suggest" data-name="${esc(nm)}">${esc(nm)}</button></span>`;
+  }
+  function bdChange(el) {
+    const b = curBatch(); if (!b) return;
+    const id = el.dataset.id, f = el.dataset.bd;
+    if (f === 'merge') {
+      const other = el.value; if (!other) return;
+      mutateBatch(b.id, x => {
+        const a = x.drafts.find(d => d.id === id), o = x.drafts.find(d => d.id === other); if (!a || !o) return;
+        const fa = KIND_FMTS[x.kind][0];
+        a.itemIds = [...a.itemIds, ...o.itemIds].sort((p, q) => ((x.items.find(i => i.id === p) || {}).fmt === fa ? -1 : 1));
+        a.pairNote = '';
+        x.drafts = x.drafts.filter(d => d.id !== other);
+      });
+      return;
+    }
+    mutateBatch(b.id, x => {
+      const d = x.drafts.find(z => z.id === id); if (!d) return;
+      if (f === 'name') { d.name = el.value.trim(); d.nameEdited = !!d.name; }
+      else if (f === 'group') {
+        d.groupId = el.value || null; d.conf = d.groupId ? 'alta' : ''; d.why = '';
+        const g = S.groups.get(d.groupId);
+        if (g) { d.textId = pickText(g, textOfDraft(x, d)) || firstId(g, 'texts'); d.titleId = firstId(g, 'titles'); d.descId = firstId(g, 'descriptions'); }
+        if (!d.nameEdited) d.name = nextName(nameBase(x, g), takenNames(d.id));
+      }
+      else if (f === 'deroga') d.deroga = el.checked;
+      else d[f] = el.value || null;
+    });
+  }
+
+  function syncBadge() {
+    if (S.dbState === 'login') return '';
+    const st = S.sync || {}, e = st.error;
+    const txt = e ? 'non salvato: riprovo' : st.pending ? 'salvo…' : S.dbState === 'on' ? 'salvato su GitHub' : 'carico…';
+    return `<span class="sync ${e ? 'bad' : st.pending ? 'busy' : ''}" title="${esc(e ? (e.message || '') : st.lastSync ? 'ultima lettura ' + when(st.lastSync) : '')}">${txt}</span><button class="link out" data-act="logout" title="Toglie il token da questo browser">Esci</button>`;
+  }
+  function viewLogin() {
+    return `<main class="wrap"><section class="panel login" aria-label="Accesso">
+      <header><h2>Accesso</h2></header>
+      <p>I dati dell'app stanno nel repository privato <b class="mono">${esc(adsStore.CFG.owner)}/${esc(adsStore.CFG.repo)}</b>. Per aprirli incolla il tuo token GitHub. Resta solo in questo browser e va solo a GitHub.</p>
+      <form data-form="login" class="lotform"><label class="f full">Token GitHub<input name="token" type="password" autocomplete="off" placeholder="github_pat_…" required></label>
+      <div class="full sactions"><button class="btn primary" type="submit">Entra</button><span class="hint">token "fine-grained" con accesso solo a ${esc(adsStore.CFG.repo)}: Contents e Actions in lettura e scrittura</span></div></form>
+    </section></main>`;
+  }
+  function driveBox(b) {
+    const R = S.robot, live = R.runs.some(r => r.name === 'prepara' && r.status !== 'completed');
+    const noPrev = (b.items || []).filter(i => !i.discarded && i.kind === 'video' && !i.previewAssetId).length;
+    return `<form class="drivebox" data-form="drive">
+      <label class="f full">Cartella Drive con i video<input name="folder" value="${esc(b.driveFolder || '')}" placeholder="https://drive.google.com/drive/folders/…" autocomplete="off"></label>
+      <div class="full sactions"><button class="btn" type="submit"${live ? ' disabled' : ''}>${live ? 'Il robot sta lavorando…' : 'Prendi i video da Drive'}</button>
+      ${noPrev ? `<button type="button" class="btn" data-act="prev-run"${live ? ' disabled' : ''}>Crea le anteprime (${noPrev})</button>` : ''}
+      <span class="hint">Il robot aggiunge al lotto i video della cartella che non ci sono ancora, con fotogrammi e anteprima da guardare. Ci mette 1-2 minuti a video.</span></div></form>`;
+  }
+  async function refreshRuns() {
+    if (S.dbState !== 'on') return;
+    try { S.robot.runs = await adsStore.robot.runs(10); S.robot.at = Date.now(); scheduleRender(); } catch {}
+    clearTimeout(S.robot.t);
+    S.robot.t = setTimeout(refreshRuns, S.robot.runs.some(r => r.status !== 'completed') ? 15000 : 60000);
+  }
+  async function runRobot(file, inputs, msg) {
+    S.robot.busy = true; render();
+    try { await adsStore.robot.run(file, inputs); toast(msg); setTimeout(refreshRuns, 4000); }
+    catch (e) { toast('Il robot non è partito: ' + errMsg(e), 'bad'); }
+    S.robot.busy = false; scheduleRender();
+  }
+  function render() {
+    S.pending = false;
+    const v = S.view;
+    let brand = 'AIC', body;
+    if (v.name === 'pub') { brand = v.brand || 'AIC'; body = viewPub(brand); }
+    else if (v.name === 'group') { const g = S.groups.get(v.id); brand = g ? g.brand : 'AIC'; body = viewGroup(v.id); }
+    else if (v.name === 'mon') body = viewMon();
+    else if (v.name === 'hist') body = viewHist();
+    else if (v.name === 'bulk') body = viewBulk();
+    else if (v.name === 'batch') { const b = getBatch(v.id); brand = b ? b.brand : 'AIC'; body = viewBatch(v.id); }
+    else body = viewHome();
+    if (S.dbState === 'login') body = viewLogin();
+    app.dataset.brand = brand;
+    app.innerHTML = header() + body;
+  }
+
+  /* ---------- actions ---------- */
+  const curGroup = () => S.groups.get(S.view.id);
+  const groupRef = id => S.db.doc('groups/' + id);
+
+  async function savePresets(g, kind, list) {
+    return attempt(() => groupRef(g.id).update({ [kind]: list }));
+  }
+
+  const A = {
+    logout: () => adsStore.logout(),
+    'pub-run': () => { const att = document.getElementById('pub-attiva'); runRobot('pubblica.yml', { attiva: att && att.checked ? 'true' : 'false' }, 'Robot partito: crea le inserzioni in pausa e le controlla. Ci mette qualche minuto per ogni video.'); },
+    'hist-run': () => runRobot('storico.yml', {}, 'Aggiorno lo storico da Meta: ci vuole circa un minuto.'),
+    'prev-run': () => { const b = curBatch(); if (b) runRobot('prepara.yml', { lotto: b.id, cartella: b.driveFolder || '' }, 'Creo le anteprime dei video del lotto.'); },
+    go: el => { const v = el.dataset.v; if (v === 'pub') go({ name: 'pub', brand: (S.view.brand || (curGroup() && curGroup().brand) || 'AIC') }); else go({ name: v }); },
+    brand: el => go({ name: 'pub', brand: el.dataset.b }),
+    open: el => go({ name: 'group', id: el.dataset.id, brand: (S.groups.get(el.dataset.id) || {}).brand }),
+    copy: async el => {
+      try { await navigator.clipboard.writeText(el.dataset.text); toast('Copiato: incollalo nella chat con Claude.'); }
+      catch { toast('Non riesco a copiare: scrivi a mano "' + el.dataset.text + '".', 'bad'); }
+    },
+    'cancel-confirm': () => { S.ui.confirm = null; render(); },
+    type: el => { const g = curGroup(); comp(g).type = el.dataset.t; render(); },
+    'slot-clear': el => { const g = curGroup(), c = comp(g); delete c.media[c.type][el.dataset.k]; render(); },
+    'card-mv': el => { const c = comp(curGroup()), i = +el.dataset.i, j = i + +el.dataset.d, l = c.media.carousel; if (j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; render(); },
+    'card-rm': el => { const c = comp(curGroup()); c.media.carousel.splice(+el.dataset.i, 1); render(); },
+    'p-edit': el => { S.ui.editing = el.dataset.kind + ':' + el.dataset.id; S.ui.confirm = null; render(); const t = document.getElementById('ed-' + el.dataset.id); if (t) t.focus(); },
+    'p-cancel': () => { delete S.ui.drafts[S.ui.editing]; S.ui.editing = null; render(); },
+    'p-save': async el => {
+      const g = curGroup(), kind = el.dataset.kind, key = kind + ':' + el.dataset.id;
+      const text = (S.ui.drafts[key] ?? '').trim();
+      if (!text) { toast('Il testo è vuoto. Scrivi qualcosa o usa Elimina.', 'bad'); return; }
+      const list = (g[kind] || []).map(p => p.id === el.dataset.id ? { ...p, text, updatedAt: Date.now() } : p);
+      if (await savePresets(g, kind, list)) { delete S.ui.drafts[key]; S.ui.editing = null; toast('Salvato.'); render(); }
+    },
+    'p-add': async el => {
+      const g = curGroup(), kind = el.dataset.kind, dk = 'new:' + kind;
+      const text = (S.ui.drafts[dk] || '').trim();
+      if (!text) { toast('Scrivi prima il testo da salvare.', 'bad'); return; }
+      const item = { id: rid(), text, createdAt: Date.now() };
+      if (await savePresets(g, kind, [...(g[kind] || []), item])) {
+        delete S.ui.drafts[dk]; const c = comp(g); c[KINDS[kind].sel] = item.id; toast(KINDS[kind].label + ' salvato.'); render();
+      }
+    },
+    'p-del': el => { S.ui.confirm = 'pdel:' + el.dataset.kind + ':' + el.dataset.id; render(); },
+    'p-del-yes': async el => {
+      const g = curGroup(), kind = el.dataset.kind;
+      if (await savePresets(g, kind, (g[kind] || []).filter(p => p.id !== el.dataset.id))) { S.ui.confirm = null; toast('Eliminato.'); }
+    },
+    delgroup: () => { S.ui.confirm = 'delgroup:' + S.view.id; S.ui.settingsOpen[S.view.id] = true; render(); },
+    'delgroup-yes': async () => {
+      const g = curGroup(); const hasAds = adsOf(g.id).length > 0;
+      const ok = await attempt(() => hasAds ? groupRef(g.id).update({ archived: true }) : groupRef(g.id).delete(), hasAds ? 'Corso archiviato.' : 'Corso eliminato.');
+      if (ok) go({ name: 'pub', brand: g.brand });
+    },
+    reset: () => { const g = curGroup(), c = comp(g); if (c.editingId) { S.comps[g.id] = newComp(g); render(); return; } S.ui.confirm = 'reset:' + g.id; render(); },
+    'reset-yes': () => { const g = curGroup(); S.comps[g.id] = newComp(g); S.ui.confirm = null; render(); },
+    'cv-start': () => { const C = S.canva; C.open = true; C.error = null; if (!C.design && !C.searched && S.mcp) canvaSearch(); else render(); },
+    'cv-close': () => { S.canva.open = false; render(); },
+    'cv-open': el => canvaOpen(el.dataset.id),
+    'cv-back': () => { const C = S.canva; C.design = null; C.pages = []; C.error = null; if (!C.searched) canvaSearch(); else render(); },
+    'cv-range': el => {
+      const C = S.canva, tot = C.pages.length, to = el.dataset.to;
+      C.start = to === 'first' ? 0 : to === 'last' ? Math.max(0, tot - PAGE_CHUNK) : to === 'prev' ? Math.max(0, C.start - PAGE_CHUNK) : Math.min(Math.max(0, tot - PAGE_CHUNK), C.start + PAGE_CHUNK);
+      render(); loadThumbs();
+    },
+    'cv-pick': el => pickCanva(+el.dataset.n),
+    'open-batch': el => go({ name: 'batch', id: el.dataset.id }),
+    'bulk-analyze': () => analyzeBatch(),
+    'bi-remove': el => {
+      const b = curBatch(), iid = el.dataset.id; if (!b) return;
+      mutateBatch(b.id, x => {
+        const it = x.items.find(i => i.id === iid); if (it) it.discarded = true;
+        x.drafts.forEach(d => { if (d.status !== 'approvata') d.itemIds = d.itemIds.filter(i => i !== iid); });
+        x.drafts = x.drafts.filter(d => d.itemIds.length);
+      });
+    },
+    'bd-approve': async el => {
+      const b = curBatch(), d = b && (b.drafts || []).find(x => x.id === el.dataset.id);
+      if (d && await approveDraft(b, d)) toast('Approvata: ' + d.name + '. Ora è tra le inserzioni pronte del gruppo.');
+    },
+    'bd-approve-all': async () => {
+      const b0 = curBatch(); if (!b0) return; let n = 0;
+      for (const d of (b0.drafts || []).filter(x => x.status !== 'approvata')) {
+        const b = curBatch(), v = draftCheck(b, d);
+        if (v.errs.length || v.brief.length || v.warns.length) continue;
+        if (await approveDraft(b, d, true)) n++;
+      }
+      toast(n === 1 ? '1 inserzione approvata.' : n + ' inserzioni approvate.');
+    },
+    'bd-split': el => {
+      const b = curBatch(); if (!b) return;
+      mutateBatch(b.id, x => {
+        const i = x.drafts.findIndex(d => d.id === el.dataset.id); if (i < 0) return;
+        const d = x.drafts[i], g = S.groups.get(d.groupId), taken = takenNames(d.id);
+        const parts = d.itemIds.map((iid, k) => newDraft([iid], { groupId: d.groupId, conf: d.conf, why: d.why, textId: d.textId, titleId: d.titleId, descId: d.descId, pairNote: 'Separata a mano: abbinala con l\'altro formato.' }));
+        parts[0].name = d.name; parts[0].nameEdited = d.nameEdited; taken.add((d.name || '').toLowerCase());
+        if (parts[1]) parts[1].name = nextName(nameBase(x, g), taken);
+        x.drafts.splice(i, 1, ...parts);
+      });
+    },
+    lightbox: el => { S.ui.lightbox = el.dataset.id; render(); },
+    'lightbox-close': () => { S.ui.lightbox = null; render(); },
+    'lb-sync': () => {
+      const vs = [...app.querySelectorAll('.lb video')];
+      vs.forEach((v, i) => { v.pause(); v.currentTime = 0; v.muted = i > 0; });
+      vs.forEach(v => { const p = v.play(); if (p) p.catch(() => {}); });
+    },
+    'lb-pause': () => { app.querySelectorAll('.lb video').forEach(v => v.pause()); },
+    'bd-unapprove': el => { S.ui.confirm = 'unap:' + el.dataset.id; render(); },
+    'bd-unapprove-yes': async el => {
+      const b = curBatch(); S.ui.confirm = null; if (!b) return;
+      const d = (b.drafts || []).find(x => x.id === el.dataset.id); if (!d) return;
+      const ad = d.adId ? S.ads.get(d.adId) : null;
+      if (ad && ad.status !== 'pronta') { toast('Questa inserzione è già stata pubblicata su Meta: non si può più annullare da qui.', 'bad'); render(); return; }
+      if (ad && !await attempt(() => S.db.doc('ads/' + ad.id).delete())) return;
+      await mutateBatch(b.id, x => { const y = x.drafts.find(z => z.id === d.id); if (y) { y.status = 'bozza'; y.adId = null; } });
+      toast('Approvazione annullata: ' + d.name + ' è tornata tra le bozze.');
+    },
+    'bd-discard': el => { S.ui.confirm = 'bddel:' + el.dataset.id; render(); },
+    'bd-discard-yes': el => {
+      const b = curBatch(); S.ui.confirm = null; if (!b) return;
+      mutateBatch(b.id, x => {
+        const d = x.drafts.find(z => z.id === el.dataset.id); if (!d) return;
+        d.itemIds.forEach(iid => { const it = x.items.find(i => i.id === iid); if (it) it.discarded = true; });
+        x.drafts = x.drafts.filter(z => z.id !== d.id);
+      });
+    },
+    delbatch: () => { S.ui.confirm = 'delbatch:' + S.view.id; S.ui.settingsOpen['batch-' + S.view.id] = true; render(); },
+    'delbatch-yes': async () => {
+      const b = curBatch(); if (!b) return;
+      await bQueue;
+      const ok = await attempt(() => S.db.doc('batches/' + b.id).delete(), 'Lotto eliminato.');
+      if (!ok) return;
+      delete bLocal[b.id]; S.batches.delete(b.id);
+      const used = new Set([...S.ads.values()].flatMap(x => [...Object.values(x.slots || {}), ...(x.cards || [])].flatMap(y => y ? [y.assetId, y.previewAssetId] : [])));
+      if (S.assets) for (const it of (b.items || [])) for (const aid of [it.assetId, it.previewAssetId]) if (aid && !used.has(aid)) { try { await S.assets.delete(aid); } catch {} }
+      go({ name: 'bulk' });
+    },
+    'cvb-toggle': el => {
+      const n = +el.dataset.n, C = S.canva, b = curBatch(); if (!b || !C.design) return;
+      const p = C.pages.find(x => x.n === n); if (!p || !KIND_FMTS[b.kind].includes(ratioKey(p.w, p.h)) || usedCanvaPages(b, C.design.id).has(n)) return;
+      if (!C.sel) C.sel = new Set();
+      if (C.sel.has(n)) C.sel.delete(n); else C.sel.add(n);
+      render();
+    },
+    'cvb-all': () => {
+      const C = S.canva, b = curBatch(); if (!b || !C.design) return;
+      const used = usedCanvaPages(b, C.design.id); if (!C.sel) C.sel = new Set();
+      C.pages.slice(C.start, C.start + PAGE_CHUNK).forEach(p => { if (KIND_FMTS[b.kind].includes(ratioKey(p.w, p.h)) && !used.has(p.n)) C.sel.add(p.n); });
+      render();
+    },
+    'cvb-none': () => { S.canva.sel = new Set(); render(); },
+    'cvb-add': () => bulkAddCanva(),
+    'h-f': el => { S.hist[el.dataset.k] = el.dataset.v; S.hist.n = HIST_PAGE; render(); },
+    'h-more': () => { S.hist.n += HIST_PAGE; render(); },
+    'c-suggest': el => { const g = curGroup(); if (g) { comp(g).name = el.dataset.name; render(); } },
+    draft: () => saveAd('bozza'),
+    ready: () => saveAd('pronta'),
+    'ad-edit': el => { const a = S.ads.get(el.dataset.id), g = curGroup(); if (!a || !g) return; S.comps[g.id] = adToComp(g, a, false); render(); window.scrollTo({ top: document.querySelector('.panel').offsetTop - 70 }); },
+    'ad-dup': el => { const a = S.ads.get(el.dataset.id), g = curGroup(); if (!a || !g) return; S.comps[g.id] = adToComp(g, a, true); toast('Copia pronta nel modulo: cambia nome e creative.'); render(); window.scrollTo({ top: document.querySelector('.panel').offsetTop - 70 }); },
+    'ad-back': el => attempt(() => S.db.doc('ads/' + el.dataset.id).update({ status: 'bozza', updatedAt: Date.now() }), 'Riportata in bozza.'),
+    'ad-del': el => { S.ui.confirm = 'addel:' + el.dataset.id; render(); },
+    'ad-del-yes': async el => {
+      const a = S.ads.get(el.dataset.id); if (!a) return;
+      const ok = await attempt(() => S.db.doc('ads/' + a.id).delete(), 'Inserzione eliminata.');
+      if (!ok) return;
+      S.ui.confirm = null;
+      const ids = [...Object.values(a.slots || {}), ...(a.cards || [])].map(x => x.assetId).filter(Boolean);
+      const used = new Set([...S.ads.values()].filter(x => x.id !== a.id).flatMap(x => [...Object.values(x.slots || {}), ...(x.cards || [])].map(y => y.assetId)));
+      Object.values(S.comps).forEach(c => { Object.values(c.media.image).concat(Object.values(c.media.video), c.media.carousel).forEach(y => y && y.assetId && used.add(y.assetId)); });
+      if (S.assets) for (const id of ids) if (!used.has(id)) { try { await S.assets.delete(id); } catch {} }
+    },
+  };
+
+  function adToComp(g, a, asCopy) {
+    const c = newComp(g);
+    c.editingId = asCopy ? null : a.id;
+    c.name = asCopy ? '' : a.name;
+    c.type = a.type;
+    c.extraIds = [...(a.extraGroupIds || [])];
+    if (a.type === 'carousel') c.media.carousel = (a.cards || []).map(x => ({ ...x }));
+    else c.media[a.type] = JSON.parse(JSON.stringify(a.slots || {}));
+    const find = (kind, text) => ((g[kind] || []).find(p => p.text === text) || {}).id || null;
+    c.textId = find('texts', a.text) || c.textId;
+    c.titleId = find('titles', a.title) || c.titleId;
+    if (a.type === 'carousel') c.descId = find('descriptions', a.description) || c.descId;
+    return c;
+  }
+
+  async function saveAd(status) {
+    const g = curGroup(), c = comp(g);
+    const v = validate(g, c, status === 'pronta');
+    S.ui.tried = g.id;
+    if (v.errs.length) { toast(v.errs.length === 1 ? v.errs[0] : 'Prima di continuare sistema i punti in rosso nel modulo.', 'bad'); render(); return; }
+    if (status === 'pronta' && v.brief.length && !c.deroga) { toast('Il modulo viola una regola del Brief: correggi, oppure spunta la deroga.', 'bad'); render(); return; }
+    if (status === 'pronta' && v.warns.length && S.ui.warnOk !== g.id) { S.ui.warnOk = g.id; toast('Controlla gli avvisi in arancione, poi premi di nuovo Pubblica.'); render(); return; }
+    const body = compToDoc(g, c, status);
+    if (status === 'pronta') body.readyAt = Date.now();
+    body.deroga = status === 'pronta' && c.deroga && v.brief.length ? v.brief : [];
+    const ref = c.editingId ? S.db.doc('ads/' + c.editingId) : S.db.collection('ads').doc();
+    if (!c.editingId) body.createdAt = Date.now();
+    const ok = await attempt(() => c.editingId ? ref.update(body) : ref.set(body));
+    if (!ok) return;
+    if (status === 'pronta') {
+      const upd = { lastTextId: c.textId, lastTitleId: c.titleId };
+      if (c.type === 'carousel') upd.lastDescId = c.descId;
+      try { await groupRef(g.id).update(upd); } catch {}
+      toast('Inserzione pronta. In home premi "Pubblica su Meta".');
+    } else toast('Bozza salvata.');
+    S.comps[g.id] = newComp({ ...g, lastTextId: c.textId, lastTitleId: c.titleId, lastDescId: c.descId });
+    S.ui.tried = null; S.ui.warnOk = null;
+    render();
+  }
+
+  app.addEventListener('click', e => {
+    const el = e.target.closest('[data-act]');
+    if (!el || !app.contains(el)) return;
+    if (el.tagName === 'BUTTON' && el.type !== 'submit') e.preventDefault();
+    const f = A[el.dataset.act]; if (f) f(el, e);
+  });
+  app.addEventListener('input', e => {
+    const el = e.target, b = el.dataset.bind; if (!b) return;
+    if (b === 'hq') { S.hist.q = el.value; S.hist.n = HIST_PAGE; const l = document.getElementById('h-list'); if (l) l.innerHTML = histList(); return; }
+    const g = curGroup();
+    if (b === 'name' && g) { comp(g).name = el.value; }
+    else if (b === 'edit') { S.ui.drafts[S.ui.editing] = el.value; }
+    else if (b === 'new') { S.ui.drafts['new:' + el.dataset.kind] = el.value; }
+    else if (b === 'drive' && g) {
+      const c = comp(g), k = el.dataset.k, url = el.value.trim();
+      if (!url) delete c.media.video[k];
+      else c.media.video[k] = { driveUrl: url, kind: 'video' };
+    }
+  });
+  app.addEventListener('change', e => {
+    const el = e.target;
+    if (el.dataset.bd) { bdChange(el); return; }
+    if (el.id === 'c-deroga') { comp(curGroup()).deroga = el.checked; return; }
+    if (el.dataset.extra) {
+      const c = comp(curGroup()), id = el.dataset.extra, set = new Set(c.extraIds || []);
+      if (el.checked) set.add(id); else set.delete(id);
+      c.extraIds = [...set]; render(); return;
+    }
+    if (el.dataset.sel) { const g = curGroup(); comp(g)[KINDS[el.dataset.sel].sel] = el.value; render(); return; }
+    if (el.dataset.file === 'bulk') { const files = mediaFiles([...el.files]); el.value = ''; if (files.length) bulkAddFiles(files); return; }
+    if (el.dataset.file) { const files = [...el.files]; el.value = ''; handleFiles(files, el.dataset.file === 'card' ? 'all' : el.dataset.file); return; }
+    if (el.dataset.bind === 'drive') {
+      const url = el.value.trim();
+      if (url && !/^https:\/\/(drive|docs)\.google\.com\//.test(url)) toast('Questo non sembra un link di Google Drive. Controllalo.', 'bad');
+      S.pending = true; setTimeout(flush, 0);
+    }
+  });
+  app.addEventListener('toggle', e => {
+    const d = e.target; if (d.matches && d.matches('details.settings')) S.ui.settingsOpen[d.dataset.gid] = d.open;
+    if (d.matches && d.matches('details.fulltext')) S.ui.settingsOpen[d.dataset.ft] = d.open;
+    if (d.matches && d.matches('details.hrow')) S.ui.settingsOpen[d.dataset.h] = d.open;
+  }, true);
+  app.addEventListener('submit', async e => {
+    e.preventDefault();
+    const form = e.target, kind = form.dataset.form;
+    if (kind === 'login') {
+      const t = String(new FormData(form).get('token') || '').trim(); if (!t) return;
+      try { await adsStore.checkToken(t); location.reload(); } catch (err) { toast(err.code === 'bad_token' ? 'Token non valido o scaduto.' : (err.message || 'Il token non ha accesso al repository.'), 'bad'); }
+      return;
+    }
+    if (kind === 'drive') {
+      const b = curBatch(); if (!b) return;
+      const folder = String(new FormData(form).get('folder') || '').trim();
+      if (!/drive\.google\.com|^[A-Za-z0-9_-]{20,}$/.test(folder)) { toast('Incolla il link della cartella di Google Drive.', 'bad'); return; }
+      await mutateBatch(b.id, x => { x.driveFolder = folder; });
+      runRobot('prepara.yml', { lotto: b.id, cartella: folder }, 'Il robot prende i video da Drive: tra qualche minuto compaiono qui.');
+      return;
+    }
+    if (kind === 'newbatch') {
+      if (!S.db) { toast(errMsg({ code: 'not_granted' }), 'bad'); return; }
+      const fd = new FormData(form);
+      const body = { brand: fd.get('brand'), kind: fd.get('kind'), origin: fd.get('origin'), company: String(fd.get('company') || '').trim(), middle: cleanPart(fd.get('middle')), items: [], drafts: [], createdAt: Date.now(), updatedAt: Date.now() };
+      if (body.origin === 'swipe' && !body.company) { toast('Per uno swipe scrivi il nome dell\'azienda da cui avete preso le creative.', 'bad'); return; }
+      if (body.kind === 'video' && body.origin !== 'swipe' && !body.middle) { toast('Per i video nostri scrivi il nome del lotto: è la parte centrale del nome.', 'bad'); return; }
+      const ref = S.db.collection('batches').doc();
+      if (await attempt(() => ref.set(body))) { bLocal[ref.id] = { id: ref.id, ...body }; go({ name: 'batch', id: ref.id }); }
+      return;
+    }
+    if (kind === 'batchset') {
+      const b = curBatch(); if (!b) return;
+      const fd = new FormData(form), origin = fd.get('origin'), company = String(fd.get('company') || '').trim(), middle = cleanPart(fd.get('middle'));
+      if (origin === 'swipe' && !company) { toast('Per uno swipe scrivi il nome dell\'azienda.', 'bad'); return; }
+      const brand = fd.get('brand') || b.brand, changed = brand !== b.brand;
+      await mutateBatch(b.id, x => { x.brand = brand; x.origin = origin; x.company = company; x.middle = middle; if (changed) x.drafts = x.drafts.filter(d => d.status === 'approvata'); });
+      toast(changed ? 'Brand cambiato in ' + brand + '. Ora premi "Prepara le bozze".' : 'Impostazioni del lotto salvate.'); return;
+    }
+    if (kind === 'cv-search') { S.canva.query = form.querySelector('#cv-q').value.trim(); canvaSearch(); return; }
+    if (kind === 'cv-link') {
+      const v = form.querySelector('#cv-link').value, id = canvaId(v);
+      if (!id) { toast('Non trovo il design in questo link. Apri il design in Canva e copia l\'indirizzo dalla barra del browser: inizia con canva.com/design/D…', 'bad'); return; }
+      canvaOpen(id, canvaPage(v)); return;
+    }
+    if (kind === 'cv-jump') {
+      const n = parseInt(form.querySelector('#cv-jump').value, 10), C = S.canva;
+      if (!n || n < 1 || n > C.pages.length) { toast('Scrivi un numero di pagina tra 1 e ' + C.pages.length + '.', 'bad'); return; }
+      C.start = Math.max(0, Math.min(n - 1, C.pages.length - PAGE_CHUNK)); render(); loadThumbs(); return;
+    }
+    if (kind === 'addgroup') {
+      const inp = form.querySelector('#new-course'); const name = inp.value.trim();
+      if (!name) { toast('Scrivi il nome del corso.', 'bad'); return; }
+      if (!S.db) { toast(errMsg({ code: 'not_granted' }), 'bad'); return; }
+      const b = S.view.brand || 'AIC';
+      const order = Math.max(0, ...groupsOf(b).map(g => g.order || 0)) + 1;
+      const ok = await attempt(() => S.db.collection('groups').doc().set({ brand: b, name, order, archived: false, settings: { cta: 'WHATSAPP_MESSAGE', flags: {} }, texts: [], titles: [], descriptions: [], createdAt: Date.now() }), 'Corso aggiunto: ' + name);
+      if (ok) inp.value = '';
+    } else if (kind === 'settings') {
+      const g = curGroup(); const fd = new FormData(form);
+      const name = String(fd.get('name') || '').trim();
+      if (!name) { toast('Il nome del corso non può essere vuoto.', 'bad'); return; }
+      const flags = {}; FLAGS.forEach(([k]) => { flags[k] = fd.get('flag-' + k) === 'on'; });
+      const settings = { ...(g.settings || {}), adsetId: String(fd.get('adsetId') || '').trim(), adsetName: String(fd.get('adsetName') || '').trim(), campaign: String(fd.get('campaign') || '').trim(), prefix: cleanPart(fd.get('prefix')), notes: String(fd.get('notes') || '').trim(), flags };
+      await attempt(() => groupRef(g.id).update({ name, settings }), 'Impostazioni salvate.');
+    }
+  });
+
+  /* drag and drop */
+  app.addEventListener('dragover', e => {
+    const z = e.target.closest('[data-drop]'); if (!z) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = 'copy';
+    app.querySelectorAll('.over').forEach(x => x !== z && x.classList.remove('over')); z.classList.add('over');
+  });
+  app.addEventListener('dragleave', e => { const z = e.target.closest('[data-drop]'); if (z && !z.contains(e.relatedTarget)) z.classList.remove('over'); });
+  const EXT_TYPES = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', m4v: 'video/mp4' };
+  async function walkEntries(entries) {
+    const out = [];
+    async function walk(en) {
+      if (en.isFile) { const f = await new Promise(res => en.file(res, () => res(null))); if (f) { f._relPath = en.fullPath; out.push(f); } }
+      else if (en.isDirectory) {
+        const rd = en.createReader(); let batch;
+        do { batch = await new Promise(res => rd.readEntries(res, () => res([]))); for (const c of batch) await walk(c); } while (batch.length);
+      }
+    }
+    for (const en of entries) await walk(en);
+    return out;
+  }
+  function mediaFiles(list) {
+    const out = []; let skipped = 0;
+    for (const f of list) {
+      if (!f || f.name.startsWith('.')) continue;
+      const ext = (f.name.split('.').pop() || '').toLowerCase();
+      const type = f.type || EXT_TYPES[ext] || '';
+      if (!/^(image|video)\//.test(type)) { skipped++; continue; }
+      const nf = f.type ? f : new File([f], f.name, { type }); if (f._relPath) nf._relPath = f._relPath;
+      out.push(nf);
+    }
+    if (skipped) toast('Ho saltato ' + skipped + (skipped === 1 ? ' file che non è' : ' file che non sono') + ' immagini o video.');
+    return out;
+  }
+  app.addEventListener('drop', e => {
+    const z = e.target.closest('[data-drop]'); if (!z) return;
+    e.preventDefault(); z.classList.remove('over');
+    const dt = e.dataTransfer;
+    const entries = [...(dt.items || [])].map(i => (i.kind === 'file' && i.webkitGetAsEntry) ? i.webkitGetAsEntry() : null).filter(Boolean);
+    const plain = [...(dt.files || [])];
+    const txt = dt.getData('text/uri-list') || dt.getData('text/plain') || '';
+    const drop = z.dataset.drop;
+    (async () => {
+      const raw = entries.length ? await walkEntries(entries) : plain;
+      const files = mediaFiles(raw);
+      if (raw.length && !files.length) { toast('In quello che hai trascinato non ci sono immagini o video.', 'bad'); return; }
+      if (drop === 'bulk') {
+        if (files.length) { bulkAddFiles(files); return; }
+        const did = canvaId(txt.split('\n').find(l => l && !l.startsWith('#')) || txt), b = curBatch();
+        if (did && b && b.kind !== 'video') { S.canva.open = true; canvaOpen(did, null); return; }
+        toast('Trascina qui file o cartelle dal Mac, oppure l\'indirizzo di un design Canva.', 'bad'); return;
+      }
+      if (!files.length) {
+        const id = canvaId(txt.split('\n').find(l => l && !l.startsWith('#')) || txt);
+        const g = curGroup();
+        if (id && g) {
+          const c = comp(g);
+          if (c.type === 'video') { toast('Da Canva prendo immagini e caroselli. Passa a Immagine o Carosello.', 'bad'); return; }
+          S.canva.open = true; canvaOpen(id, canvaPage(txt)); return;
+        }
+        toast('Trascina qui un file dal Mac, oppure l\'indirizzo della scheda di Canva dalla barra del browser.', 'bad'); return;
+      }
+      handleFiles(files, drop === 'card' ? 'all' : drop);
+    })();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.ui.lightbox) { S.ui.lightbox = null; render(); } });
+  window.addEventListener('dragover', e => e.preventDefault());
+  window.addEventListener('drop', e => e.preventDefault());
+
+  /* ---------- boot ---------- */
+  render();
+  (async () => {
+    if (!window.adsStore.hasToken()) { S.dbState = 'login'; render(); return; }
+    adsStore.onStatus(st => { const was = S.sync && (S.sync.pending || S.sync.error); S.sync = st; const h = document.querySelector('.sync'); if (h) { const tmp = document.createElement('div'); tmp.innerHTML = syncBadge(); h.replaceWith(tmp.firstElementChild); } else if (was !== (st.pending || st.error)) scheduleRender(); });
+    try { await adsStore.start(); } catch (e) { S.dbState = 'off'; S.dbErr = e; if (e && e.code === 'bad_token') { S.dbState = 'login'; toast('Il token non è più valido: inseriscine uno nuovo.', 'bad'); } render(); return; }
+    const use = adsStore.use;
+    const [db, assets] = await Promise.all([use('db').catch(() => null), use('assets').catch(() => null)]);
+    S.assets = assets; S.mcp = null; S.sample = null;
+    if (!db) { S.dbState = 'off'; render(); return; }
+    S.db = db; S.dbState = 'on';
+    db.collection('groups').onSnapshot(snap => {
+      S.groups = new Map(snap.docs.map(d => [d.id, { id: d.id, ...d.data() }])); S.loaded.g = true; scheduleRender();
+    }, e => { toast(errMsg(e), 'bad'); });
+    db.collection('batches').onSnapshot(snap => {
+      S.batches = new Map(snap.docs.map(d => [d.id, { id: d.id, ...d.data() }])); S.loaded.b = true; scheduleRender();
+    }, e => { toast(errMsg(e), 'bad'); });
+    // per ogni brand vale solo l'ultima lettura: i blocchi di letture vecchie restano fuori
+    db.collection('metaads').onSnapshot(snap => {
+      const docs = snap.docs.map(d => d.data() || {}), last = {};
+      docs.forEach(d => { last[d.brand] = Math.max(last[d.brand] || 0, d.updatedAt || 0); });
+      S.meta = docs.filter(d => (d.updatedAt || 0) === last[d.brand]).flatMap(d => (d.ads || []).map(r => [String(r[0]), r[1], r[2], r[3], r[4], r[5], r[6] || '', d.brand]));
+      S.metaAt = Math.max(0, ...Object.values(last)); S.loaded.m = true; scheduleRender();
+    }, () => { S.loaded.m = true; scheduleRender(); });
+    db.doc('meta/adnames').onSnapshot(sn => { S.metaNames = sn.exists ? ((sn.data() || {}).names || []) : []; }, () => {});
+    db.collection('ads').onSnapshot(snap => {
+      S.ads = new Map(snap.docs.map(d => [d.id, { id: d.id, ...d.data() }])); S.loaded.a = true; scheduleRender();
+    }, e => { toast(errMsg(e), 'bad'); });
+    refreshRuns();
+  })();
+})();
+</script>
+
+</body></html>
