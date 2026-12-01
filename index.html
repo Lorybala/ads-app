@@ -219,6 +219,9 @@ details.settings > summary .chip { margin-left: auto; }
 .adrow:first-child { border-top: 0; }
 .adrow .th { width: 56px; height: 56px; border-radius: 6px; overflow: hidden; background: var(--sunk); grid-row: 1 / span 2; display: grid; place-items: center; font-size: 11px; color: var(--muted); }
 .adrow .th img, .adrow .th video { width: 100%; height: 100%; object-fit: cover; }
+.adrow .thplay { position: relative; width: 100%; height: 100%; border: 0; padding: 0; background: none; cursor: zoom-in; display: block; }
+.adrow .thplay .play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 50%; background: rgb(0 0 0 / .6); color: #fff; display: grid; place-items: center; font-size: 11px; padding-left: 2px; }
+.fio { font-size: 13px; font-weight: 500; color: var(--brand); text-underline-offset: 3px; }
 .adrow .nm { font-family: var(--f-mono); font-weight: 500; overflow-wrap: anywhere; min-width: 0; }
 .adrow .meta { grid-column: 2; font-size: 13px; color: var(--muted); min-width: 0; }
 .adrow .right { grid-row: 1 / span 2; grid-column: 3; display: grid; justify-items: end; gap: 6px; }
@@ -484,7 +487,7 @@ label.f.inline select { width: auto; max-width: 220px; }
     return { name: 'home' };
   }
   function saveView() { try { localStorage.setItem('ads-view', JSON.stringify(S.view)); } catch {} }
-  function go(v) { S.canva.open = false; S.view = v; S.ui.confirm = null; S.ui.editing = null; S.ui.tried = null; S.ui.warnOk = null; saveView(); render(); window.scrollTo(0, 0); }
+  function go(v) { S.canva.open = false; S.view = v; S.ui.lightbox = null; S.ui.confirm = null; S.ui.editing = null; S.ui.tried = null; S.ui.warnOk = null; saveView(); render(); window.scrollTo(0, 0); }
   function isTyping() {
     const a = document.activeElement;
     return a && app.contains(a) && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !['radio', 'checkbox', 'file'].includes(a.type)));
@@ -1032,7 +1035,9 @@ label.f.inline select { width: auto; max-width: 220px; }
     else if (a.status === 'bozza' || a.status === 'errore') acts = `<button class="link" data-act="ad-edit" data-id="${esc(a.id)}">Modifica</button><button class="link" data-act="ad-dup" data-id="${esc(a.id)}">Duplica</button><button class="link danger" data-act="ad-del" data-id="${esc(a.id)}">Elimina</button>`;
     else if (a.status === 'pronta') acts = `<button class="link" data-act="ad-back" data-id="${esc(a.id)}">Riporta in bozza</button><button class="link" data-act="ad-dup" data-id="${esc(a.id)}">Duplica</button>`;
     else acts = `<button class="link" data-act="ad-dup" data-id="${esc(a.id)}">Duplica</button>${a.metaAdId ? `<span class="mono" style="font-size:12px">ID ${esc(a.metaAdId)}</span>` : ''}`;
-    return `<div class="adrow"><div class="th">${th}</div><span class="nm">${esc(a.name)}</span>
+    const watch = adWatchable(a);
+    if (watch) acts = `<button class="link" data-act="lightbox" data-id="ad:${esc(a.id)}">${a.type === 'video' ? '▶ Guarda' : 'Apri in grande'}</button>` + acts;
+    return `<div class="adrow"><div class="th">${watch ? `<button class="thplay" data-act="lightbox" data-id="ad:${esc(a.id)}" title="${a.type === 'video' ? 'Guarda i video' : 'Apri in grande'}">${th}${a.type === 'video' ? '<span class="play" aria-hidden="true">▶</span>' : ''}</button>` : th}</div><span class="nm">${esc(a.name)}</span>
       <div class="right"><span class="chip ${st.cls}">${st.label}</span><span class="acts">${acts}</span></div>
       <span class="meta">${what} · ${esc((a.title || '').slice(0, 60))}${a.updatedAt ? ' · ' + when(a.updatedAt) : ''}</span>
       ${a.note ? `<span class="note">${esc(a.note)}</span>` : ''}</div>`;
@@ -1051,6 +1056,7 @@ label.f.inline select { width: auto; max-width: 220px; }
       ${composer(g)}
       <section class="sec"><div class="sec-h"><h3>Inserzioni di questo gruppo</h3><span class="hint">${ads.length}</span></div>
         <div class="adlist">${ads.map(adRow).join('') || '<p class="empty">Ancora nessuna inserzione. Compila il modulo qui sopra.</p>'}</div></section>
+      ${(() => { const lb = String(S.ui.lightbox || ''); const a = lb.startsWith('ad:') ? S.ads.get(lb.slice(3)) : null; return a ? lightboxHtml(adLightboxBatch(a)) : ''; })()}
     </main>`;
   }
 
@@ -1190,6 +1196,13 @@ label.f.inline select { width: auto; max-width: 220px; }
   const curBatch = () => getBatch(S.view.id);
   const batchesSorted = () => [...S.batches.keys()].map(getBatch).filter(Boolean).sort((x, y) => (y.createdAt || 0) - (x.createdAt || 0));
   const itemOf = (b, id) => (b.items || []).find(x => x.id === id);
+  const fioUrl = x => { const u = x && x.frameio && x.frameio.url; return typeof u === 'string' && /^https:\/\/(next|app)\.frame\.io\//.test(u) ? u : ''; };
+  const fioLink = x => fioUrl(x) ? `<a class="fio" href="${esc(fioUrl(x))}" target="_blank" rel="noopener">Apri su Frame.io ↗</a>` : '';
+  function adLightboxBatch(a) {
+    const its = ['4x5', '9x16', '1x1'].map(k => (a.slots || {})[k] && Object.assign({}, a.slots[k], { id: 'ad-' + k, fmt: k, adView: true })).filter(x => x && (x.assetId || x.thumbAssetId || x.previewAssetId || fioUrl(x)));
+    return { items: its, drafts: [{ id: 'ad:' + a.id, name: a.name, itemIds: its.map(x => x.id), pairNote: '' }] };
+  }
+  const adWatchable = a => a.type !== 'carousel' && adLightboxBatch(a).items.some(x => x.previewAssetId || fioUrl(x));
   function mutateBatch(id, fn) {
     bQueue = bQueue.then(async () => {
       const cur = getBatch(id); if (!cur) return;
@@ -1622,15 +1635,16 @@ Rispondi solo con JSON: {"risultati":[{"id":"...","gruppo":"id del gruppo","conf
     const vids = its.filter(it => it.previewAssetId).length;
     const media = it => it.previewAssetId
       ? `<video class="lbvid" src="_blob/${esc(it.previewAssetId)}" controls playsinline preload="metadata"${it.thumbAssetId ? ` poster="_blob/${esc(it.thumbAssetId)}"` : ''}></video>`
-      : `<div class="lbpics">${pics(it).map(id => `<img src="_blob/${esc(id)}" alt="">`).join('') || '<p class="hint">nessuna anteprima</p>'}</div>${it.kind === 'video' ? '<p class="hint">Qui vedi solo 3 fotogrammi. Per guardare il video premi "Crea le anteprime" nel riquadro Drive del lotto.</p>' : ''}`;
+      : `<div class="lbpics">${pics(it).map(id => `<img src="_blob/${esc(id)}" alt="">`).join('') || '<p class="hint">nessuna anteprima</p>'}</div>${it.kind === 'video' ? (fioUrl(it) ? '<p class="hint">Qui non c\'è la copia leggera del video: guardalo su Frame.io.</p>' : '<p class="hint">Qui vedi solo 3 fotogrammi. Per guardare il video premi "Crea le anteprime" nel riquadro Drive del lotto.</p>') : ''}`;
     return `<div class="lb" role="dialog" aria-label="Anteprima grande">
       <div class="lbin"><div class="lbhead"><b class="mono">${esc(d.name)}</b><button class="btn small" data-act="lightbox-close">Chiudi</button></div>
       ${vids > 1 ? `<div class="lbbar"><button class="btn small primary" data-act="lb-sync">▶ Guardali insieme dall'inizio</button><button class="btn small" data-act="lb-pause">Pausa</button><span class="hint">partono nello stesso istante; l'audio è solo del primo, per non sentirlo doppio</span></div>` : ''}
       ${d.pairNote ? `<div class="issues-box warn"><p>${esc(d.pairNote)}</p></div>` : ''}
-      <div class="lbcols">${its.map(it => `<div class="lbcol"><p><b>${FORMATS[it.fmt] ? FORMATS[it.fmt].label : ''}</b> · ${esc(it.file)}${it.local ? ' · sul Mac in ' + esc(it.folder || '?') : ''}</p>
+      <div class="lbcols">${its.map(it => `<div class="lbcol"><p><b>${FORMATS[it.fmt] ? FORMATS[it.fmt].label : ''}</b> · ${esc(it.file || '')}${it.local ? ' · sul Mac in ' + esc(it.folder || '?') : ''}</p>
         ${media(it)}
-        <p class="hint">Città letta: <b>${citiesIn(it.text).join(', ') || '—'}</b></p>
-        <div class="fttext small">${esc(it.text || 'testo non letto')}</div></div>`).join('')}</div></div></div>`;
+        ${fioLink(it)}
+        ${it.adView ? '' : `<p class="hint">Città letta: <b>${citiesIn(it.text).join(', ') || '—'}</b></p>
+        <div class="fttext small">${esc(it.text || 'testo non letto')}</div>`}</div>`).join('')}</div></div></div>`;
   }
   function viewBatch(id) {
     const b = getBatch(id);
