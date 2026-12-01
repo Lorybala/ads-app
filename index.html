@@ -1629,7 +1629,8 @@ Rispondi solo con JSON: {"risultati":[{"id":"...","gruppo":"id del gruppo","conf
     </article>`;
   }
   function lightboxHtml(b) {
-    const d = S.ui.lightbox && (b.drafts || []).find(x => x.id === S.ui.lightbox); if (!d) return '';
+    const lbId = String(S.ui.lightbox || ''), one = lbId.startsWith('it:') ? itemOf(b, lbId.slice(3)) : null;
+    const d = (lbId && (b.drafts || []).find(x => x.id === lbId)) || (one ? { id: lbId, name: one.file || '', itemIds: [one.id], pairNote: '' } : null); if (!d) return '';
     const its = d.itemIds.map(id => itemOf(b, id)).filter(Boolean);
     const pics = it => it.assetId && it.kind !== 'video' ? [it.assetId] : (it.frameAssetIds && it.frameAssetIds.length ? it.frameAssetIds : (it.thumbAssetId ? [it.thumbAssetId] : []));
     const vids = its.filter(it => it.previewAssetId).length;
@@ -1677,7 +1678,7 @@ Rispondi solo con JSON: {"risultati":[{"id":"...","gruppo":"id del gruppo","conf
         <header><h2>Creative</h2><span class="hint">${fmtHint} · fino a ${MAX_BATCH} file</span></header>
         <div class="dropall" data-drop="bulk">
           <div class="fromcanva"><label class="btn">Scegli dal Mac<input type="file" hidden multiple accept="${b.kind === 'video' ? 'video/mp4,video/quicktime,video/webm,.mov' : 'image/jpeg,image/png,image/webp'}" data-file="bulk"></label><label class="btn">${b.kind === 'video' ? 'Scegli la cartella dei video' : 'Scegli una cartella'}<input type="file" hidden webkitdirectory multiple data-file="bulk"></label><span class="hint">oppure trascina qui i file o un'intera cartella. ${b.kind === 'video' ? 'L\'app prende dal Mac solo 3 fotogrammi e le misure. <b>Gli originali devono stare nella cartella Drive delle ads</b>: il robot li cerca lì per nome e peso quando pubblica. Non rinominarli finché non sono pubblicati.' : 'L\'ordine dei file aiuta ad accoppiare i formati.'}</span></div>
-          ${items.length ? `<div class="items">${items.map(it => `<div class="it">${itemThumb(it, 96)}<span>${esc((it.canva ? 'pag. ' + it.canva.page : it.file).slice(0, 22))}</span><span>${it.local ? 'sul Mac' + (it.folder ? ' · ' + esc(it.folder.split('/').pop()) : '') + ' · ' + mb(it.bytes) : ''}</span><span>${it.textSource ? 'testo letto' : 'testo da leggere'}</span>${inApproved.has(it.id) ? '' : `<button class="link danger" data-act="bi-remove" data-id="${esc(it.id)}">Togli</button>`}</div>`).join('')}</div>` : ''}
+          ${items.length ? `<div class="items">${items.map(it => { const dd = drafts.find(x => x.itemIds.includes(it.id)); const lid = dd ? dd.id : 'it:' + it.id; return `<div class="it"><button class="thbtn" data-act="lightbox" data-id="${esc(lid)}" title="${it.previewAssetId ? 'Guarda il video' : 'Apri in grande'}">${itemThumb(it, 96)}</button><span>${esc((it.canva ? 'pag. ' + it.canva.page : it.file).slice(0, 22))}</span><span>${it.local ? 'sul Mac' + (it.folder ? ' · ' + esc(it.folder.split('/').pop()) : '') + ' · ' + mb(it.bytes) : ''}</span><span>${it.textSource ? 'testo letto' : 'testo da leggere'}</span>${inApproved.has(it.id) ? '' : `<button class="link danger" data-act="bi-remove" data-id="${esc(it.id)}">Togli</button>`}</div>`; }).join('')}</div>` : ''}
         </div>
         ${b.kind === 'video' ? driveBox(b) : ''}
         ${S.bulk.busy ? `<p class="progress">Aggiungo le creative… ne mancano ${S.bulk.busy}</p>` : ''}
