@@ -1177,7 +1177,7 @@ label.f.inline select { width: auto; max-width: 220px; }
     if (td && !cd && creativeText) warns.push('Il testo ha la data ' + td + ', ma nella creativa non la trovo: controlla.');
   }
   const CITIES = ['Milano', 'Prato', 'Roma', 'Piacenza', 'Riccione', 'Matera', 'Tortona', 'Massa Carrara', 'Torino', 'Firenze', 'Bologna', 'Napoli'];
-  const CITY_CODES = { MI: 'Milano', MILANO: 'Milano', PRATO: 'Prato', RM: 'Roma', PC: 'Piacenza', RN: 'Riccione', MT: 'Matera', MS: 'Massa Carrara', TO: 'Torino' };
+  const CITY_CODES = { MI: 'Milano', MILANO: 'Milano', PRATO: 'Prato', RM: 'Roma', PC: 'Piacenza', RN: 'Riccione', MT: 'Matera', MS: 'Massa Carrara', NA: 'Napoli', TO: 'Torino' };
   function groupCity(g) {
     const parts = String(((g && g.settings) || {}).prefix || '').split('_').map(x => x.toUpperCase());
     for (const p of parts) if (CITY_CODES[p]) return CITY_CODES[p];
